@@ -13,7 +13,7 @@ export default {
   name: 'La lampe',
   family: 'Physique intuitive',
   tagline: 'Retrouver une source de lumière d’après les ombres',
-  brief: 'D’après les ombres, place la lampe sur le cercle.',
+  brief: 'Des piquets projettent leurs ombres. D’où vient la lumière ?\nPlace la lampe sur le cercle pointillé, à l’endroit qui donnerait ces ombres.',
   tolerance: 18,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'décalé dans le sens horaire', pos: 'décalé dans le sens antihoraire' },

@@ -75,7 +75,7 @@ export default {
   name: 'Le billard',
   family: 'Physique intuitive',
   tagline: 'Viser une cible cachée en jouant les bandes',
-  brief: 'Vise et tire : envoie la bille dans le cercle jaune en jouant les bandes.',
+  brief: 'Envoie la bille blanche dans le trou cerclé de jaune.\nUn muret bloque le chemin direct : vise un bord pour que la bille rebondisse. Un seul tir, plus elle passe près du trou, mieux c’est.',
   tolerance: 40,
   format: (v) => `${fmt(v)} px`,
   labels: null,

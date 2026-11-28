@@ -29,7 +29,7 @@ export default {
   name: 'Le changement',
   family: 'Attention',
   tagline: 'Repérer ce qui change entre deux images',
-  brief: 'Deux images alternent. Touche vite ce qui change.',
+  brief: 'Deux images presque identiques alternent, séparées par un bref flash.\nUne seule forme change : couleur, forme ou disparition. Touche-la au plus vite. Chaque erreur coûte 1,5 s.',
   tolerance: 8000,
   format: (v) => `${fmt(v / 1000, 1)} s`,
   labels: null,

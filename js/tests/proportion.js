@@ -22,7 +22,7 @@ export default {
   name: 'Proportion',
   family: 'Ensemble',
   tagline: 'Estimer la part d’une couleur dans un mélange',
-  brief: 'Deux couleurs de points s’affichent un instant. Estime la part de l’une.',
+  brief: 'Des points de deux couleurs vont s’afficher un instant.\nEnsuite, on te demandera quel pourcentage des points avait l’une des deux couleurs.',
   tolerance: 10,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },

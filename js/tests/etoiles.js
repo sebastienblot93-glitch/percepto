@@ -31,7 +31,7 @@ export default {
   name: 'Les étoiles',
   family: 'Mémoire',
   tagline: 'Retrouver de mémoire la place de plusieurs points',
-  brief: (t) => `Mémorise ${t.stars.length} étoiles, puis touche leurs emplacements.`,
+  brief: (t) => `Mémorise la position de ${t.stars.length} étoiles.\nQuand elles disparaissent, touche leurs emplacements, dans l’ordre que tu veux.`,
   tolerance: 60,
   format: (v) => `${fmt(v)} px en moyenne`,
   labels: null,

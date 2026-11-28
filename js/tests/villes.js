@@ -108,7 +108,7 @@ export default {
   name: 'Habitants',
   family: 'Géographie',
   tagline: 'Estimer la population d’une grande ville française',
-  brief: (t) => `Combien d’habitants à ${t.name} ? Entre 100 000 (Nancy) et 2,1 millions (Paris).`,
+  brief: (t) => `Combien d’habitants compte ${t.name} ?\nRepères : Paris en a 2,1 millions et Nancy 100 000. Toutes les villes du jeu sont entre les deux.`,
   tolerance: 30,
   // L'écart se lit comme un facteur : ×1,3 = 30 % de trop ou de trop peu.
   format: (v) => `×${fmt(Math.exp(Math.abs(v) / 100), 2)}`,

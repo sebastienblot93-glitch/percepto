@@ -10,7 +10,7 @@ export default {
   name: 'Le funambule',
   family: 'Réflexes',
   tagline: 'Garder un point en équilibre pendant 10 secondes',
-  brief: 'Garde le point dans la zone verte pendant 10 s en déplaçant ton doigt.',
+  brief: 'Garde le point dans la zone verte pendant 10 secondes.\nIl dérive tout seul, de plus en plus fort. Garde le doigt appuyé et glisse à gauche ou à droite pour le ramener.',
   tolerance: 32,
   format: (v) => `${fmt(v)} % hors zone`,
   labels: null,

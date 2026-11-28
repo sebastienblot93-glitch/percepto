@@ -100,7 +100,7 @@ export default {
   name: 'Au clavier',
   family: 'Clavier',
   tagline: 'Recopier une phrase vite et sans faute',
-  brief: 'Au clavier : recopie la phrase vite et sans faute. Le chrono part à la première touche.',
+  brief: 'Recopie au clavier la phrase affichée, vite et sans faute.\nLe chrono démarre à ta première touche. La vitesse compte, et chaque faute coûte des points.',
   tolerance: 30,
   format: (v) => `${fmt(v)} points`,
   labels: null,

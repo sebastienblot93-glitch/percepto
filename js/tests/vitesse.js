@@ -28,7 +28,7 @@ export default {
   name: 'Vitesse',
   family: 'Temps',
   tagline: 'Régler une bille à la même vitesse qu’une autre',
-  brief: 'La bille modèle passe une seule fois : mémorise sa vitesse, puis règle la tienne pareil.',
+  brief: 'Une bille modèle va traverser l’écran une seule fois : mémorise sa vitesse.\nEnsuite, règle avec le curseur ta propre bille pour qu’elle aille aussi vite.',
   tolerance: 18,
   format: (v) => `${fmt((Math.exp(Math.abs(v) / 100) - 1) * 100)} %`,
   labels: { neg: 'trop lente', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },

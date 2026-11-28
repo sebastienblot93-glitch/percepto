@@ -113,7 +113,7 @@ export default {
   name: 'La couleur',
   family: 'Vision',
   tagline: 'Mémoriser une couleur et la recréer',
-  brief: 'Mémorise la couleur, puis recrée-la avec les curseurs.',
+  brief: 'Mémorise la couleur qui va s’afficher.\nEnsuite, elle disparaît : recrée-la avec trois curseurs (teinte, saturation et luminosité).',
   tolerance: 12,
   format: (v) => `${fmt(v, 1)} points`,
   labels: { neg: 'trop foncée', pos: 'trop claire', personaNeg: 'Le Ténébreux', personaPos: 'Le Lumineux' },

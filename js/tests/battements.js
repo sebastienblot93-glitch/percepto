@@ -6,7 +6,7 @@ export default {
   name: 'Battements',
   family: 'Ensemble',
   tagline: 'Compter des flashs trop rapides pour être comptés',
-  brief: 'Une lumière clignote très vite. Combien de flashs ?',
+  brief: 'Une lumière va clignoter très vite, trop vite pour compter un par un.\nEstime combien de flashs tu as vus.',
   tolerance: 18,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },

@@ -24,7 +24,7 @@ export default {
   name: 'Cadre penché',
   family: 'Illusion',
   tagline: 'Redresser un trait à l’intérieur d’un cadre incliné',
-  brief: 'Trace un trait bien vertical. Le cadre penché va te tromper.',
+  brief: 'Trace un trait parfaitement vertical, comme un fil à plomb.\nLe cadre autour est penché exprès pour tromper ton œil : ne te fie pas à lui.',
   tolerance: 4.5,
   format: (v) => `${fmt(v, 1)}°`,
   labels: { neg: 'penché à l’opposé du cadre', pos: 'penché comme le cadre', personaNeg: "L'Indépendant", personaPos: "L'Influençable" },

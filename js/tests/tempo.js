@@ -6,8 +6,8 @@ export default {
   id: 'tempo',
   name: 'Tempo',
   family: 'Temps',
-  tagline: 'Garder un rythme après que le son s’arrête',
-  brief: 'Suis les quatre flashs, puis continue seul au même tempo : 8 touches.',
+  tagline: 'Garder un tempo après la fin des flashs',
+  brief: 'Quatre flashs réguliers donnent un tempo.\nEnsuite, continue seul : touche l’écran 8 fois au même tempo, sans accélérer ni ralentir.',
   tolerance: 45,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
@@ -21,7 +21,7 @@ export default {
     audioCtx();
     const lead = 400;
     for (let k = 0; k < t.beats; k++) beep({ freq: k === 0 ? 1046 : 880, dur: 0.07, at: (lead + k * t.ioi) / 1000 });
-    ctx.hint('Écoute…');
+    ctx.hint('Regarde les flashs…');
     const taps = [];
     let phase = 'listen';
     let lastTap = -1e9;

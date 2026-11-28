@@ -6,8 +6,8 @@ export default {
   id: 'duree',
   name: 'Durée remplie',
   family: 'Temps',
-  tagline: 'Comparer un silence et une durée pleine de tics',
-  brief: 'Mémorise la pause entre deux flashs, puis maintiens l’appui aussi longtemps.',
+  tagline: 'Reproduire une pause malgré des clignotements trompeurs',
+  brief: 'Deux flashs encadrent une pause : mémorise sa durée.\nEnsuite, garde le doigt appuyé exactement aussi longtemps, puis relâche. Pendant l’appui, la lampe clignote pour te tromper.',
   tolerance: 17,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: "L'Impatient", personaPos: 'Le Contemplatif' },
@@ -24,7 +24,7 @@ export default {
   async run(ctx, t) {
     audioCtx();
     this.lamp(ctx, false);
-    ctx.hint('Écoute et regarde l’intervalle…');
+    ctx.hint('Regarde la pause entre les deux flashs…');
     await ctx.wait(700);
     beep({ freq: 660, dur: 0.08 });
     this.lamp(ctx, true);

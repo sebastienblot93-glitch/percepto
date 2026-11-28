@@ -12,7 +12,7 @@ export default {
   name: 'Orientation moyenne',
   family: 'Ensemble',
   tagline: 'Trouver l’inclinaison moyenne d’un groupe de traits',
-  brief: 'Des traits penchés s’affichent un instant. Trace leur inclinaison moyenne.',
+  brief: 'Des traits penchés vont s’afficher un instant.\nEnsuite, trace un seul trait qui a leur inclinaison moyenne.',
   tolerance: 11,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop dans le sens horaire', pos: 'trop dans le sens antihoraire' },

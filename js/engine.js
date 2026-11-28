@@ -261,19 +261,36 @@ function drawBrief(board, brief, glow) {
   const g = board.g;
   board.clear();
   g.save();
-  let size = 56;
-  let lines;
-  do {
-    g.font = `600 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
-    lines = wrap(g, brief, 840);
+  // Un « \n » sépare le but (en gras) des précisions (plus légères).
+  // Espace insécable devant : ? ! ; pour qu'ils ne se retrouvent jamais en début de ligne.
+  const paras = brief.replace(/ ([:?!;])/g, '\u00a0$1').split('\n').map((p) => p.trim()).filter(Boolean);
+  const font = (i, size) => `${i === 0 ? 600 : 400} ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  let size = 54;
+  let blocks;
+  let height;
+  for (;;) {
+    blocks = paras.map((p, i) => {
+      g.font = font(i, size);
+      return wrap(g, p, 860);
+    });
+    const lh = size * 1.36;
+    height = blocks.reduce((h, b) => h + b.length * lh, 0) + (blocks.length - 1) * lh * 0.55;
+    if (height <= 640 || size <= 28) break;
     size -= 2;
-  } while (lines.length * size * 1.4 > 620 && size > 28);
-  const lh = (size + 2) * 1.4;
-  const top = 400 - ((lines.length - 1) * lh) / 2;
-  g.fillStyle = C.blanc;
+  }
+  const lh = size * 1.36;
+  let y = 420 - height / 2 + lh / 2;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  lines.forEach((l, i) => g.fillText(l, 500, top + i * lh));
+  blocks.forEach((lines, i) => {
+    g.font = font(i, size);
+    g.fillStyle = i === 0 ? C.blanc : 'rgba(243,245,248,0.82)';
+    for (const l of lines) {
+      g.fillText(l, 500, y);
+      y += lh;
+    }
+    y += lh * 0.55;
+  });
   // invitation à toucher l'écran
   g.beginPath();
   g.roundRect(150, 796, 700, 104, 52);
@@ -420,14 +437,15 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     else stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : 'Entraînement';
     stage.family.innerHTML = chip(test.family);
     stage.name.textContent = test.name;
-    stage.brief.textContent = typeof test.brief === 'function' ? test.brief(truth) : test.brief;
+    stage.brief.textContent = (typeof test.brief === 'function' ? test.brief(truth) : test.brief).replace(/\n/g, ' ');
     stage.head.classList.remove('enter');
     void stage.head.offsetWidth;
     stage.head.classList.add('enter');
     ctx.clearControls();
     ctx.hint('');
     const briefText = typeof test.brief === 'function' ? test.brief(truth) : test.brief;
-    stage.canvas.setAttribute('aria-label', `${test.name}. ${briefText} Touche le plateau ou appuie sur Entrée pour commencer.`);
+    const briefFlat = briefText.replace(/\n/g, ' ');
+    stage.canvas.setAttribute('aria-label', `${test.name}. ${briefFlat} Touche le plateau ou appuie sur Entrée pour commencer.`);
     await waitStart(ctx, briefText);
     stage.canvas.setAttribute('aria-label', `Plateau du jeu ${test.name}`);
     onStart?.();

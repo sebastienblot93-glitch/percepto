@@ -6,7 +6,7 @@ export default {
   name: 'Compter',
   family: 'Ensemble',
   tagline: 'Estimer un nuage de points aperçu un instant',
-  brief: 'Des points apparaissent un instant. Combien y en a-t-il ?',
+  brief: 'Un nuage de points va s’afficher un court instant.\nEstime combien il y en a. Tu n’auras pas le temps de les compter un par un.',
   tolerance: 20,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },

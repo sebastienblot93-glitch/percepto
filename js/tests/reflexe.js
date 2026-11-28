@@ -15,7 +15,7 @@ export default {
   name: 'Réflexe',
   family: 'Réflexes',
   tagline: 'Réagir le plus vite possible au passage au vert',
-  brief: 'Attends le vert, puis touche l’écran le plus vite possible. Trois essais.',
+  brief: 'Attends que l’écran passe au vert, puis touche-le le plus vite possible.\nTrois essais. Si tu touches trop tôt, l’essai recommence.',
   tolerance: 150,
   format: (v) => `${fmt(v)} ms`,
   labels: null,

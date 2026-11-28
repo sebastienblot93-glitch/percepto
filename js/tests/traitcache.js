@@ -10,7 +10,7 @@ export default {
   name: 'Le trait caché',
   family: 'Illusion',
   tagline: 'Retrouver où ressort un trait passé derrière une bande',
-  brief: 'Touche l’endroit où le trait ressort de la bande grise.',
+  brief: 'Un trait blanc passe derrière la bande grise.\nS’il continuait tout droit, où ressortirait-il ? Touche ce point sur le pointillé, à droite de la bande.',
   tolerance: 26,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop bas', pos: 'trop haut' },
