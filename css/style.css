@@ -607,3 +607,15 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 .color-slider input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 5px solid #fff; box-shadow: 0 0 0 2px var(--encre); }
 .color-slider.untouched input::-webkit-slider-thumb { opacity: 0; }
 .color-slider.untouched input::-moz-range-thumb { opacity: 0; }
+
+/* Test au clavier */
+.type-input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 2px solid var(--encre);
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--encre);
+  font: 600 20px ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+.type-input:focus { outline: 3px solid var(--toi-fonce); outline-offset: 2px; }

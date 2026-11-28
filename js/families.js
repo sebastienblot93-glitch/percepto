@@ -8,6 +8,7 @@ const ICONS = {
   Son: '<path d="M8 15V5l8-2v10"/><circle cx="6" cy="15" r="2.2" fill="currentColor"/><circle cx="14" cy="13" r="2.2" fill="currentColor"/>',
   Illusion: '<path d="M5 7h10M5 7 3 5M5 7 3 9M15 7l2-2M15 7l2 2M5 13h10M5 13l2-2M5 13l2 2M15 13l-2-2M15 13l-2 2"/>',
   Attention: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
+  Clavier: '<rect x="2.5" y="5" width="15" height="10" rx="2"/><path d="M5.5 8h1M9.5 8h1M13.5 8h1M6 12h8"/>',
   Géographie: '<path d="M10 18s-5.5-5.2-5.5-9.3a5.5 5.5 0 0 1 11 0C15.5 12.8 10 18 10 18z"/><circle cx="10" cy="8.6" r="2" fill="currentColor"/>',
 };
 
@@ -21,6 +22,7 @@ const COLORS = {
   Illusion: '#8A47C2',
   Attention: '#C8462F',
   Géographie: '#2F6FD0',
+  Clavier: '#8A6A2E',
 };
 
 export const familyColor = (f) => COLORS[f] ?? '#4F5B6D';

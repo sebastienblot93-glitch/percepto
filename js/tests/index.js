@@ -17,6 +17,11 @@ import changement from './changement.js';
 import ananas from './ananas.js';
 import villes from './villes.js';
 import couleur from './couleur.js';
+import vitesse from './vitesse.js';
+import chrono from './chrono.js';
+import battements from './battements.js';
+import billard from './billard.js';
+import clavier from './clavier.js';
 
 export const TESTS = [
   compter,
@@ -37,6 +42,11 @@ export const TESTS = [
   ananas,
   villes,
   couleur,
+  vitesse,
+  chrono,
+  battements,
+  billard,
+  clavier,
 ];
 
 export const REG = Object.fromEntries(TESTS.map((t) => [t.id, t]));
