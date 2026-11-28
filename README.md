@@ -35,19 +35,19 @@ js/board.js         plateau canvas en coordonnées 0 à 1000 et outils de dessin
 js/tests/           un fichier par test + index.js (le catalogue)
 ```
 
-## Les 15 tests
+## Les 16 tests
 
 | Famille | Tests |
 | --- | --- |
 | Ensemble | Compter, Proportion, Orientation moyenne |
 | Espace et vision | Angle, Périphérie |
 | Temps | Tempo, Rythme vu, Durée remplie |
-| Physique intuitive | Collision, Remplissage, La lampe |
+| Physique intuitive | Collision, Remplissage, La lampe, L’ananas |
 | Son | Intervalle |
 | Illusion | Cadre penché, Les rails |
 | Attention | Le changement |
 
-Chaque jour, 10 tests sont tirés parmi les 15, du plus facile au plus difficile.
+Chaque jour, 10 tests sont tirés parmi les 16, du plus facile au plus difficile.
 
 ## Ajouter un test
 

@@ -14,6 +14,7 @@ import notes from './notes.js';
 import cadre from './cadre.js';
 import rails from './rails.js';
 import changement from './changement.js';
+import ananas from './ananas.js';
 
 export const TESTS = [
   compter,
@@ -31,6 +32,7 @@ export const TESTS = [
   cadre,
   rails,
   changement,
+  ananas,
 ];
 
 export const REG = Object.fromEntries(TESTS.map((t) => [t.id, t]));
