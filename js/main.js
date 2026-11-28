@@ -5,6 +5,7 @@ import * as store from './storage.js';
 import { summarize, title } from './score.js';
 import { chime, fanfare, effectsOn, setEffects } from './audio.js';
 import { confetti } from './fx.js';
+import { familyColor, familyIcon } from './families.js';
 import { shareText, share } from './share.js';
 
 const app = document.getElementById('app');
@@ -51,6 +52,9 @@ function route() {
   const signal = freshSignal();
   window.scrollTo(0, 0);
   setNav(h);
+  app.classList.remove('page-in');
+  void app.offsetWidth;
+  app.classList.add('page-in');
   let m;
   if (h === '#/' || h === '#') return home();
   if (h === '#/jouer') return playDay(currentKey(), signal);
@@ -73,6 +77,7 @@ const heroSvg = `
 <svg class="hero-svg" viewBox="0 0 420 140" role="img" aria-label="Ta réponse, la vérité, et l'écart mesuré entre les deux">
   <rect width="420" height="140" rx="18" fill="#1E2939"/>
   <line x1="32" y1="92" x2="388" y2="92" stroke="#56637A" stroke-width="2"/>
+  <g stroke="#56637A" stroke-width="1.5">${Array.from({ length: 21 }, (_, i) => `<line x1="${40 + i * 17}" y1="92" x2="${40 + i * 17}" y2="${i % 5 ? 98 : 102}"/>`).join('')}</g>
   <g class="hero-cal">
     <path d="M150 50v16M150 58h112M262 50v16" stroke="#F3F5F8" stroke-width="2.5" fill="none"/>
     <text x="206" y="40" text-anchor="middle" fill="#F3F5F8" font-size="17" font-weight="700" font-family="Atkinson Hyperlegible, system-ui, sans-serif">112 ms trop tôt</text>
@@ -190,8 +195,12 @@ function archive() {
   for (let n = today; n >= 1; n--) {
     const key = keyFromNumber(n);
     const d = store.getDay(key);
-    const status = d?.done ? `${d.total}/1000` : d?.results?.length ? `En cours, ${d.results.length}/10` : 'Pas encore joué';
-    rows.push(`<li><a href="#/archive/${n}"><span class="a-num">n°${n}</span><span class="a-date">${formatDateFr(key)}</span><span class="a-status">${status}</span></a></li>`);
+    const status = d?.done
+      ? `<span class="pill s-${band(Math.round(d.total / 10))}">${d.total}</span>`
+      : d?.results?.length
+        ? `<span class="a-status">En cours, ${d.results.length}/10</span>`
+        : '<span class="a-status">À jouer</span>';
+    rows.push(`<li><a href="#/archive/${n}"><span class="a-num">n°${n}</span><span class="a-date">${formatDateFr(key)}</span>${status}</a></li>`);
   }
   app.innerHTML = `
     <section class="page">
@@ -298,18 +307,21 @@ function renderResults({ results, heading, shareHead, actions, fresh = false }) 
 /* ---------- Entraînement ---------- */
 
 function practiceList() {
-  const families = [...new Set(TESTS.map((t) => t.family))];
+  const order = [...new Set(TESTS.map((t) => t.family))];
+  const tests = [...TESTS].sort((a, b) => order.indexOf(a.family) - order.indexOf(b.family));
   app.innerHTML = `
     <section class="page">
       <h1>Entraînement</h1>
       <p class="lede">Chaque test, seul, autant de fois que tu veux, au niveau de ton choix.</p>
-      ${families
+      <ul class="tiles">${tests
         .map(
-          (f) => `<h2>${esc(f)}</h2><ul class="test-list">${TESTS.filter((t) => t.family === f)
-            .map((t) => `<li><a href="#/entrainement/${t.id}"><strong>${esc(t.name)}</strong><span>${esc(t.tagline)}</span></a></li>`)
-            .join('')}</ul>`,
+          (t) => `<li><a class="tile" href="#/entrainement/${t.id}" style="--fc:${familyColor(t.family)}">
+            <span class="tile-icon">${familyIcon(t.family)}</span>
+            <strong>${esc(t.name)}</strong>
+            <span>${esc(t.tagline)}</span>
+          </a></li>`,
         )
-        .join('')}
+        .join('')}</ul>
     </section>`;
 }
 

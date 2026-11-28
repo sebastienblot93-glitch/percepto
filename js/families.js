@@ -1,0 +1,31 @@
+// Une couleur et une icône par famille de tests.
+const ICONS = {
+  Ensemble: '<circle cx="6" cy="7" r="2.3" fill="currentColor"/><circle cx="14" cy="6" r="2.3" fill="currentColor"/><circle cx="10" cy="14" r="2.3" fill="currentColor"/>',
+  Espace: '<path d="M3 16h14M3 16 13 5"/><path d="M8 16a5 5 0 0 0-1.4-3.6"/>',
+  Vision: '<path d="M2 10q8-8 16 0-8 8-16 0z"/><circle cx="10" cy="10" r="2.4" fill="currentColor"/>',
+  Temps: '<circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>',
+  'Physique intuitive': '<path d="M3 16Q7 2 15 11"/><circle cx="15.5" cy="13.5" r="2.2" fill="currentColor"/>',
+  Son: '<path d="M8 15V5l8-2v10"/><circle cx="6" cy="15" r="2.2" fill="currentColor"/><circle cx="14" cy="13" r="2.2" fill="currentColor"/>',
+  Illusion: '<path d="M5 7h10M5 7 3 5M5 7 3 9M15 7l2-2M15 7l2 2M5 13h10M5 13l2-2M5 13l2 2M15 13l-2-2M15 13l-2 2"/>',
+  Attention: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',
+};
+
+const COLORS = {
+  Ensemble: '#6A58E0',
+  Espace: '#2389BD',
+  Vision: '#11928C',
+  Temps: '#2C8A57',
+  'Physique intuitive': '#C9711C',
+  Son: '#C2427F',
+  Illusion: '#8A47C2',
+  Attention: '#C8462F',
+};
+
+export const familyColor = (f) => COLORS[f] ?? '#4F5B6D';
+
+export const familyIcon = (f) =>
+  `<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${
+    ICONS[f] ?? ''
+  }</svg>`;
+
+export const chip = (f) => `<span class="chip" style="--fc:${familyColor(f)}">${familyIcon(f)}${f}</span>`;

@@ -4,6 +4,7 @@ import { makeRng } from './rng.js';
 import { precisionScore, band, verdictWord } from './score.js';
 import { chime, tick } from './audio.js';
 import { confetti } from './fx.js';
+import { chip } from './families.js';
 
 export { band };
 
@@ -18,7 +19,7 @@ export function buildStage(root, { total = 1 } = {}) {
         <ol class="progress" aria-label="Progression"></ol>
       </div>
       <div class="stage-head">
-        <p class="stage-family"></p>
+        <div class="stage-family"></div>
         <h1 class="stage-name"></h1>
         <p class="stage-brief"></p>
       </div>
@@ -327,8 +328,8 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
   const truth = test.generate(rng, item.level);
   const ctx = makeCtx(stage, rng, item.level, signal);
   try {
-    stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : test.family;
-    stage.family.textContent = total > 1 ? test.family : '';
+    stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : 'Entraînement';
+    stage.family.innerHTML = chip(test.family);
     stage.name.textContent = test.name;
     stage.brief.textContent = typeof test.brief === 'function' ? test.brief(truth) : test.brief;
     stage.head.classList.remove('enter');
