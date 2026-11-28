@@ -11,7 +11,7 @@ export default {
   family: 'Illusion',
   tagline: 'Retrouver où ressort un trait passé derrière une bande',
   brief: 'Un trait oblique passe derrière une bande grise. Touche le bord droit de la bande à l’endroit exact où le trait ressortirait s’il continuait tout droit.',
-  tolerance: 20,
+  tolerance: 26,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop bas', pos: 'trop haut' },
 

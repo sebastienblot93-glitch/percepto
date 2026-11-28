@@ -12,7 +12,7 @@ export default {
   family: 'Vision',
   tagline: 'Situer un éclair vu du coin de l’œil',
   brief: 'Garde les yeux sur la croix centrale. Un point va flasher sur le côté : retrouve sa position.',
-  tolerance: 50,
+  tolerance: 60,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop près du centre', pos: 'trop près du bord', personaNeg: 'Le Casanier', personaPos: "L'Explorateur" },
 

@@ -11,7 +11,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant où une balle qui accélère touche le sol',
   brief: 'Une balle tombe et disparaît derrière un nuage. Elle accélère en tombant, comme une vraie balle. Touche l’écran n’importe où à l’instant exact où elle touche le sol.',
-  tolerance: 100,
+  tolerance: 140,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -25,12 +25,13 @@ export default {
   yAt: (t, ms) => Math.min(GROUND - R, TOP + 0.5 * t.acc * ms * ms),
 
   scene(g, t, y, cover = 1) {
-    line(g, 200, GROUND, 800, GROUND, C.trait, 6);
     if (y !== null) circle(g, 500, y, R, '#F2A65A');
+    // le nuage descend sous le sol : la balle n'est jamais visible à l'arrivée
     g.save();
     g.globalAlpha = cover;
-    roundRect(g, 330, t.hideY, 340, GROUND - t.hideY - 8, 40, '#3A4A64');
+    roundRect(g, 330, t.hideY, 340, GROUND - t.hideY + 60, 40, '#3A4A64');
     g.restore();
+    line(g, 200, GROUND, 800, GROUND, C.trait, 6);
   },
 
   async run(ctx, t) {

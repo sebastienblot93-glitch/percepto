@@ -17,7 +17,7 @@ export default {
   family: 'Temps',
   tagline: 'Reproduire un rythme montré par une lumière, sans aucun son',
   brief: 'Une lumière va clignoter selon un rythme, en silence. Reproduis ce rythme en tapant.',
-  tolerance: 70,
+  tolerance: 85,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 

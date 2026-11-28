@@ -17,7 +17,7 @@ const PHRASES = [
   "On voit très bien les étoiles quand on s'éloigne des grandes villes.",
 ];
 
-const REF_WPM = 55; // 55 mots par minute sans faute = 100
+const REF_WPM = 45; // 45 mots par minute sans faute = 100
 const FONT = '600 42px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 // Les accents, la casse des apostrophes typographiques et les espaces multiples ne comptent pas.
@@ -156,7 +156,7 @@ export default {
   },
   error(a, t) {
     const { wpm, faults } = this.stats(a, t);
-    return Math.max(0, ((REF_WPM - wpm) / REF_WPM) * 100) + faults * 8;
+    return Math.max(0, ((REF_WPM - wpm) / REF_WPM) * 100) + faults * 6;
   },
   gapText(a, t) {
     const { wpm, faults } = this.stats(a, t);

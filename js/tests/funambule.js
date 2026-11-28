@@ -11,7 +11,7 @@ export default {
   family: 'Réflexes',
   tagline: 'Garder un point en équilibre pendant 10 secondes',
   brief: 'Un point va dériver tout seul à gauche et à droite. Garde le doigt sur le plateau et déplace-le pour ramener le point dans la zone verte, pendant 10 secondes. Le score = le temps passé dans la zone.',
-  tolerance: 25,
+  tolerance: 32,
   format: (v) => `${fmt(v)} % hors zone`,
   labels: null,
 

@@ -13,7 +13,7 @@ export default {
   family: 'Ensemble',
   tagline: 'Trouver l’inclinaison moyenne d’un groupe de traits',
   brief: 'Des traits plus ou moins penchés vont apparaître un instant. Retrouve leur inclinaison moyenne.',
-  tolerance: 9,
+  tolerance: 11,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop dans le sens horaire', pos: 'trop dans le sens antihoraire' },
 

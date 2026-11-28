@@ -297,7 +297,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Couper une tranche qui fait la bonne part du fruit',
   brief: (t) => `Coupe une tranche de bas en haut : de la base posée sur la planche jusqu’au couteau, elle doit contenir ${t.target} % du fruit. La couronne ne compte pas.`,
-  tolerance: 6,
+  tolerance: 8,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'tranche trop petite', pos: 'tranche trop grosse', personaNeg: 'Le Frugal', personaPos: "L'Affamé" },
 

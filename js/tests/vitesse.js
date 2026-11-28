@@ -21,7 +21,7 @@ export default {
   family: 'Temps',
   tagline: 'Reproduire la vitesse d’un curseur au doigt',
   brief: 'Un curseur va traverser l’écran de gauche à droite. Ensuite, fais glisser ton curseur de gauche à droite à la même vitesse, du départ jusqu’à l’arrivée.',
-  tolerance: 15,
+  tolerance: 20,
   format: (v) => `${fmt((Math.exp(Math.abs(v) / 100) - 1) * 100)} %`,
   labels: { neg: 'trop lent', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
 

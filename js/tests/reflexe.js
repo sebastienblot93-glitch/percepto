@@ -16,7 +16,7 @@ export default {
   family: 'Réflexes',
   tagline: 'Réagir le plus vite possible au passage au vert',
   brief: `Le plateau devient rouge : attends. Dès qu’il passe au vert, touche l’écran n’importe où le plus vite possible. Trois essais, on garde ta moyenne. Toucher trop tôt fait recommencer l’essai.`,
-  tolerance: 120,
+  tolerance: 150,
   format: (v) => `${fmt(v)} ms`,
   labels: null,
 
@@ -61,7 +61,7 @@ export default {
     });
   },
 
-  error: (a) => Math.max(0, mean(a) - 180),
+  error: (a) => Math.max(0, mean(a) - 200),
   gapText: (a) => `Temps de réaction moyen : ${fmt(mean(a))} ms.`,
   describe: (t, a) => `Tes essais : ${a.map((x) => fmt(x)).join(', ')} ms. Moins de 200 ms vaut 100.`,
 

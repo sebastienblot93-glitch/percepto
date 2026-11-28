@@ -31,7 +31,7 @@ export default {
   family: 'Son',
   tagline: 'Deviner un tempo à l’oreille, en battements par minute',
   brief: 'Écoute les battements, puis estime leur tempo en battements par minute (BPM). Repère : 60 BPM = un battement par seconde, 120 BPM = deux par seconde.',
-  tolerance: 8,
+  tolerance: 13,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop lent', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
 
