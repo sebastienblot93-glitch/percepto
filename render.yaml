@@ -1,0 +1,11 @@
+# Déploiement sur Render en site statique : aucune compilation, les fichiers sont servis tels quels.
+services:
+  - type: web
+    runtime: static
+    name: percepto
+    buildCommand: echo "Aucune étape de build"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff

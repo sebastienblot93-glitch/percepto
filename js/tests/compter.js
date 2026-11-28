@@ -1,0 +1,41 @@
+import { C, circle, text } from '../board.js';
+import { scatter, fmt } from './util.js';
+
+export default {
+  id: 'compter',
+  name: 'Compter',
+  family: 'Ensemble',
+  tagline: 'Estimer un nuage de points aperçu un instant',
+  brief: 'Des points vont apparaître un court instant. Estime leur nombre, sans les compter un par un.',
+  tolerance: 15,
+  format: (v) => `${fmt(v)} %`,
+  labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
+
+  generate(rng, L) {
+    const n = rng.int(Math.round(40 + L * 25), Math.round(70 + L * 50));
+    const pts = scatter(rng, n, 410, 30);
+    return { pts, n: pts.length, flash: Math.round(1800 - L * 800), start: rng.int(60, 140) };
+  },
+
+  async run(ctx, t) {
+    ctx.board.clear();
+    ctx.hint('Regarde…');
+    await ctx.wait(600);
+    for (const p of t.pts) circle(ctx.g, p.x, p.y, 11, C.blanc);
+    await ctx.wait(t.flash);
+    ctx.board.clear();
+    ctx.hint('Combien de points as-tu vus ?');
+    const s = ctx.slider({ min: 10, max: 200, value: t.start, label: 'Nombre de points', format: (v) => `${v} points` });
+    await ctx.waitButton('Valider');
+    return s.value;
+  },
+
+  error: (a, t) => ((a - t.n) / t.n) * 100,
+  describe: (t, a) => `Tu as dit ${a}, il y en avait ${t.n}.`,
+
+  reveal(ctx, t, a) {
+    for (const p of t.pts) circle(ctx.g, p.x, p.y, 11, C.verite);
+    text(ctx.g, `${t.n} points`, 500, 50, { color: C.verite, size: 38 });
+    text(ctx.g, `toi : ${a}`, 500, 955, { color: C.toi, size: 32 });
+  },
+};
