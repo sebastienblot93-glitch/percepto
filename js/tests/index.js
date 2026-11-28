@@ -13,12 +13,10 @@ import cadre from './cadre.js';
 import rails from './rails.js';
 import changement from './changement.js';
 import ananas from './ananas.js';
-import villes from './villes.js';
 import couleur from './couleur.js';
 import vitesse from './vitesse.js';
 import chrono from './chrono.js';
 import battements from './battements.js';
-import billard from './billard.js';
 import clavier from './clavier.js';
 import reflexe from './reflexe.js';
 import funambule from './funambule.js';
@@ -31,6 +29,7 @@ import centre from './centre.js';
 import luminosite from './luminosite.js';
 import carte from './carte.js';
 import chute from './chute.js';
+import lancer from './lancer.js';
 import miroir from './miroir.js';
 import eclair from './eclair.js';
 
@@ -49,12 +48,10 @@ export const TESTS = [
   rails,
   changement,
   ananas,
-  villes,
   couleur,
   vitesse,
   chrono,
   battements,
-  billard,
   clavier,
   reflexe,
   funambule,
@@ -67,6 +64,7 @@ export const TESTS = [
   luminosite,
   carte,
   chute,
+  lancer,
   miroir,
   eclair,
 ];

@@ -19,12 +19,10 @@ export const DAILY = [
   'rails', // Les rails
   'changement', // Le changement
   'ananas', // L’ananas
-  'villes', // Habitants
   'couleur', // La couleur
   'vitesse', // Vitesse
   'chrono', // Chrono caché
   'battements', // Battements
-  'billard', // Le billard
   'clavier', // Au clavier
   'reflexe', // Réflexe
   'funambule', // Le funambule
@@ -37,6 +35,7 @@ export const DAILY = [
   'luminosite', // Luminosité
   'carte', // Où est-ce ?
   'chute', // La chute
+  'lancer', // Le lancer
   'miroir', // Le miroir
   'eclair', // Lecture éclair
 ];

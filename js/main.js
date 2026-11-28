@@ -311,7 +311,7 @@ async function survie(signal) {
         <ol class="detail">${results
           .map(
             (r) =>
-              `<li><span class="d-name">${esc(REG[r.testId].name)}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
+              `<li><span class="d-name">${esc(REG[r.testId]?.name ?? 'Jeu retiré')}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
                 r.score,
               )}">${r.score}</span></li>`,
           )
@@ -357,7 +357,7 @@ function renderResults({ results, heading, shareHead, actions, fresh = false }) 
       <ol class="detail">${results
         .map(
           (r) =>
-            `<li><span class="d-name">${esc(REG[r.testId].name)}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
+            `<li><span class="d-name">${esc(REG[r.testId]?.name ?? 'Jeu retiré')}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
               r.score,
             )}">${r.score}</span></li>`,
         )
