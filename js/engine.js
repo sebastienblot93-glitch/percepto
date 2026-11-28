@@ -428,7 +428,7 @@ function animateRing(v, score) {
   requestAnimationFrame(step);
 }
 
-export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, label, nextLabel = 'Test suivant' } = {}) {
+export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, extra, label, nextLabel = 'Test suivant' } = {}) {
   const rng = makeRng(item.seed);
   const truth = test.generate(rng, item.level);
   const ctx = makeCtx(stage, rng, item.level, signal);
@@ -501,6 +501,8 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     const result = { testId: test.id, level: item.level, signed, mag, norm: signed / test.tolerance, score, gap };
     // Enregistré tout de suite : quitter sur l'écran de verdict ne fait pas perdre le résultat.
     onResult?.(result);
+    // Contenu ajouté sous le verdict (réponses des autres joueurs…).
+    extra?.(stage.controls, result, test);
     await ctx.waitButton(nextLabel);
     return result;
   } finally {

@@ -17,6 +17,7 @@ export default {
   tagline: 'Réagir le plus vite possible au passage au vert',
   brief: 'Attends que l’écran passe au vert, puis touche-le le plus vite possible.\nTrois essais. Si tu touches trop tôt, l’essai recommence.',
   tolerance: 150,
+  seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v)} ms`,
   labels: null,
 

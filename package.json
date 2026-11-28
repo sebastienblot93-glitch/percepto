@@ -1,0 +1,12 @@
+{
+  "name": "percepto",
+  "private": true,
+  "type": "module",
+  "description": "Percepto : jeu de perception quotidien. Site statique + petit serveur (server/).",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -38,8 +38,9 @@ export default {
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'cercle trop petit', pos: 'cercle trop grand', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
-  generate(rng) {
-    const kind = rng.pick(['carré', 'triangle', 'rectangle']);
+  generate(rng, L = 0.5) {
+    // plus c'est difficile, plus la forme s'éloigne du cercle
+    const kind = rng.pick(L < 0.34 ? ['carré', 'rectangle'] : L < 0.67 ? ['carré', 'triangle', 'rectangle'] : ['triangle', 'rectangle']);
     const r = rng.float(90, kind === 'carré' ? 165 : 140);
     return { kind, area: Math.PI * r * r, r };
   },

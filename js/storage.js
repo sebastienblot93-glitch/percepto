@@ -15,6 +15,19 @@ function load() {
   cache.history ??= [];
   cache.unlimited ??= { games: 0, best: 0 };
   cache.survie ??= { games: 0, best: 0 };
+  cache.seuil ??= {};
+  cache.defis ??= {};
+  cache.me ??= {};
+  if (!cache.me.pid) {
+    const a = new Uint8Array(12);
+    crypto.getRandomValues(a);
+    cache.me.pid = [...a].map((x) => (x % 36).toString(36)).join('') + Date.now().toString(36);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(cache));
+    } catch {
+      /* sans stockage, un nouvel identifiant à chaque visite */
+    }
+  }
   return cache;
 }
 
@@ -27,6 +40,31 @@ export function save() {
 }
 
 export const getDay = (key) => load().days[key];
+
+// Identité anonyme (pour le classement) et pseudo facultatif.
+export const pid = () => load().me.pid;
+export const pseudo = () => load().me.pseudo || '';
+export function setPseudo(p) {
+  load().me.pseudo = p;
+  save();
+}
+
+// Mode Seuil : dernière mesure et meilleur niveau, par jeu.
+export const seuils = () => load().seuil;
+export function recordSeuil(id, m) {
+  const s = load().seuil;
+  const prev = s[id];
+  s[id] = { ...m, best: Math.max(prev?.best ?? 0, m.level), runs: (prev?.runs ?? 0) + 1 };
+  save();
+  return { record: !prev || m.level > (prev.best ?? 0), prev };
+}
+
+// Défi reçu d'un ami, rattaché à un défi du jour.
+export const defiFor = (key) => load().defis[key];
+export function setDefi(key, d) {
+  load().defis[key] = d;
+  save();
+}
 
 export function ensureDay(key, num) {
   const s = load();

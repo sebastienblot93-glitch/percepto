@@ -12,6 +12,7 @@ export default {
   tagline: 'Garder un point en équilibre pendant 10 secondes',
   brief: 'Garde le point dans la zone verte pendant 10 secondes.\nIl dérive tout seul, de plus en plus fort. Garde le doigt appuyé et glisse à gauche ou à droite pour le ramener.',
   tolerance: 32,
+  seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v)} % hors zone`,
   labels: null,
 

@@ -1,12 +1,15 @@
 import { square } from './score.js';
 
-export function shareText({ head, summary, results, url }) {
+export function shareText({ head, summary, results, url, rank }) {
   return [
     `${head} : ${summary.total}/${summary.max}`,
     results.map((r) => square(r.score)).join(''),
     `Profil du jour : ${summary.persona.name}`,
+    rank && rank.n > 1 ? `Mieux que ${rank.mieuxQue} % des joueurs` : null,
     url,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 export async function share(text) {

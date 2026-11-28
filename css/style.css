@@ -645,3 +645,131 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 }
 
 .slider-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--encre-2); }
+
+/* ---------- Dimanche des illusions, liens d'accueil ---------- */
+.illusion-day {
+  margin: 6px 0 16px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(138, 71, 194, 0.28);
+  color: #ece4f7;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.illusion-day strong { color: #fff; }
+.today-link { display: inline-block; margin-top: 14px; color: var(--toi); font-weight: 700; }
+
+/* ---------- Les autres joueurs (sous le verdict) ---------- */
+.crowd {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 14px 18px 12px;
+  border-radius: 20px;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 1px var(--filet);
+}
+.crowd-wait { margin: 0; color: var(--encre-2); font-size: 15px; }
+.crowd-head { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 6px; font: 800 17px var(--display); }
+.crowd-head span { font: 400 14px var(--texte); color: var(--encre-2); }
+.crowd-svg { display: block; width: 100%; height: auto; }
+.crowd-bar { fill: #9aa6b8; }
+.crowd-mark { stroke-width: 3; }
+.crowd-mark.is-me { stroke: var(--toi-fonce); stroke-width: 4; }
+.crowd-mark.is-truth { stroke: #d9a21f; }
+.crowd-mark.is-mean { stroke: var(--encre); stroke-dasharray: 4 3; stroke-width: 2.5; }
+.crowd-axis { font: 11px var(--texte); fill: var(--encre-2); }
+.crowd-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 6px; font-size: 13px; color: var(--encre-2); }
+.crowd-legend .lg::before { content: ''; display: inline-block; width: 14px; height: 0; margin-right: 6px; vertical-align: middle; border-top: 3px solid; }
+.crowd-legend .is-me::before { border-color: var(--toi-fonce); }
+.crowd-legend .is-truth::before { border-color: #d9a21f; }
+.crowd-legend .is-mean::before { border-top-style: dashed; border-color: var(--encre); }
+.crowd-text { margin: 2px 0 0; font-size: 15px; line-height: 1.45; }
+
+/* ---------- Classement ---------- */
+.rank {
+  margin-top: 28px;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 1px var(--filet);
+}
+.rank h2 { margin: 0 0 10px; }
+.rank-me { margin: 0 0 12px; font-size: 17px; }
+.rank-top { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--filet); }
+.rank-top li {
+  display: grid;
+  grid-template-columns: 2.2em 1fr auto;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--filet);
+  font-variant-numeric: tabular-nums;
+}
+.rank-top li.me { background: rgba(88, 198, 230, 0.16); border-radius: 8px; }
+.r-pos { color: var(--encre-2); font-weight: 700; }
+.r-total { font-weight: 800; }
+.rank-top em { font-style: normal; color: var(--toi-fonce); }
+.rank-n, .rank-note { margin: 10px 0 0; font-size: 14px; color: var(--encre-2); }
+.rank-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.rank-day { font-weight: 800; }
+.pseudo-form { margin-top: 16px; }
+.pseudo-form label { display: block; margin-bottom: 6px; font-weight: 700; }
+.pseudo-form small { font-weight: 400; color: var(--encre-2); }
+.pseudo-form div { display: flex; flex-wrap: wrap; gap: 8px; }
+.pseudo-form input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--filet);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+}
+.pseudo-status { min-height: 1.2em; margin: 6px 0 0; font-size: 14px; color: var(--encre-2); }
+
+/* ---------- Défi entre amis ---------- */
+.compare { margin-top: 24px; }
+.compare h2 { margin-top: 0; }
+.cmp-verdict { margin: 0 0 10px; font: 800 22px var(--display); }
+.cmp-verdict.win { color: var(--bon); }
+.cmp-verdict.lose { color: var(--mauvais); }
+.cmp { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--filet); }
+.cmp-row {
+  display: grid;
+  grid-template-columns: 1fr 4.5em 4.5em;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--filet);
+  font-variant-numeric: tabular-nums;
+}
+.cmp-head { font-size: 13px; color: var(--encre-2); }
+.cmp-me, .cmp-them { text-align: right; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-row.win .cmp-me { color: var(--bon); }
+.cmp-row.lose .cmp-them { color: var(--mauvais); }
+.defi-intro .defi-score { margin: 8px 0 6px; }
+.defi-intro .btn-big { margin-top: 22px; }
+
+/* ---------- Mode Seuil ---------- */
+.seuil-callout {
+  display: block;
+  margin: 18px 0 6px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: radial-gradient(120% 140% at 100% 0%, var(--plateau-2), var(--plateau) 60%);
+  color: #f3f5f8;
+  text-decoration: none;
+}
+.seuil-callout strong { display: block; font: 800 20px var(--display); color: var(--verite); }
+.seuil-callout span { display: block; margin-top: 4px; font-size: 15px; color: #d3dae4; }
+.seuil-callout:hover strong { text-decoration: underline; }
+.stair { display: block; width: 100%; max-width: 420px; height: auto; margin: 18px 0 8px; }
+.st-grid { stroke: rgba(255, 255, 255, 0.14); }
+.st-lab { font: 10px var(--texte); fill: #aeb8c6; }
+.st-line { fill: none; stroke: var(--toi); stroke-width: 3; stroke-linejoin: round; }
+.st-dot { stroke: var(--plateau); stroke-width: 2; fill: var(--bon); }
+.st-dot.s-b { fill: var(--moyen); }
+.st-dot.s-c { fill: var(--faible); }
+.st-dot.s-d { fill: var(--mauvais); }
+.seuil-prec { margin: 8px 0 0; font-size: 18px; }
+.seuil-prec strong { color: var(--verite); }
+.seuil-why { margin: 6px 0 0; font-size: 14px; color: #aeb8c6; }
+.defi-tip { margin: 10px 0 0; font-size: 14px; color: var(--encre-2); }

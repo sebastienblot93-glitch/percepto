@@ -1,12 +1,16 @@
 import { TESTS, REG } from './tests/index.js';
 import { buildStage, setProgress, playTest, band } from './engine.js';
-import { todayKey, puzzleNumber, keyFromNumber, formatDateFr, buildSet, LAUNCH, TESTS_PER_DAY } from './daily.js';
+import { todayKey, puzzleNumber, keyFromNumber, formatDateFr, LAUNCH, TESTS_PER_DAY } from './daily.js';
+import { daySet, seedSet, isIllusionDay } from './sets.js';
+import * as api from './api.js';
+import { crowdBox, crowdFail, renderCrowd } from './crowd.js';
+import { encodeDefi, decodeDefi, defiLink } from './defi.js';
 import * as store from './storage.js';
 import { summarize, title } from './score.js';
 import { chime, fanfare, effectsOn, setEffects } from './audio.js';
 import { confetti } from './fx.js';
 import { familyColor, familyIcon } from './families.js';
-import { DAILY, SURVIE_VIES, SURVIE_SEUIL } from './config.js';
+import { SURVIE_VIES, SURVIE_SEUIL } from './config.js';
 import { makeRng } from './rng.js';
 import { shareText, share } from './share.js';
 
@@ -38,7 +42,7 @@ function setNav(hash) {
     ? 'illimite'
     : hash.startsWith('#/survie')
       ? 'survie'
-    : hash.startsWith('#/entrainement')
+    : hash.startsWith('#/entrainement') || hash.startsWith('#/seuil')
       ? 'entrainement'
       : hash.startsWith('#/archive')
         ? 'archive'
@@ -71,8 +75,17 @@ function route() {
     return playDay(keyFromNumber(n), signal);
   }
   if (h === '#/entrainement') return practiceList();
-  if ((m = h.match(/^#\/entrainement\/([a-z]+)$/)) && REG[m[1]]) return practiceTest(m[1], signal);
+  if ((m = h.match(/^#\/entrainement\/([a-zA-Z]+)$/)) && REG[m[1]]) return practiceTest(m[1], signal);
   if (h === '#/profil') return profile();
+  if (h === '#/seuil') return seuilList();
+  if ((m = h.match(/^#\/seuil\/([a-zA-Z]+)$/)) && REG[m[1]] && REG[m[1]].seuil !== false) return seuilRun(m[1], signal);
+  if (h === '#/classement') return classement(currentKey());
+  if ((m = h.match(/^#\/classement\/(\d+)$/))) {
+    const n = Number(m[1]);
+    if (n < 1 || n > puzzleNumber(currentKey())) return (location.hash = '#/classement');
+    return classement(keyFromNumber(n));
+  }
+  if ((m = h.match(/^#\/defi\/([A-Za-z0-9_-]+)$/))) return defiPage(m[1], signal);
   location.hash = '#/';
 }
 
@@ -109,6 +122,7 @@ function home() {
   } else {
     cta = `<a class="btn btn-primary btn-big" href="#/jouer">Commencer le défi</a>`;
   }
+  const sunday = isIllusionDay(key);
   app.innerHTML = `
     <section class="hero">
       ${heroSvg}
@@ -117,7 +131,13 @@ function home() {
     </section>
     <section class="today" aria-label="Défi du jour">
       <p class="today-label">Défi n°${num}, ${formatDateFr(key)}</p>
+      ${
+        sunday
+          ? '<p class="illusion-day"><strong>Dimanche des illusions.</strong> Aujourd’hui, tous les jeux reposent sur une illusion d’optique ou de perception. Ton œil va te mentir : à toi de le corriger.</p>'
+          : ''
+      }
       ${cta}
+      ${api.online() ? `<a class="today-link" href="#/classement">Voir le classement du jour</a>` : ''}
       <p class="today-sound">Tous les jeux se jouent sans le son : il n’est qu’un plus.</p>
     </section>
     ${
@@ -147,8 +167,9 @@ async function playDay(key, signal) {
   const day = store.ensureDay(key, num);
   store.save();
   if (day.done) return showDayResults(key);
-  const set = buildSet('jour:' + key, TESTS.filter((t) => DAILY.includes(t.id)));
+  const set = daySet(key);
   const stage = buildStage(app, { total: set.length });
+  const live = key === currentKey();
   try {
     for (let i = day.results.length; i < set.length; i++) {
       const item = { ...set[i] };
@@ -170,6 +191,21 @@ async function playDay(key, signal) {
           store.save();
           store.pushHistory(historyEntry(res, 'jour', key));
         },
+        // Les autres joueurs : seulement sur le plateau commun (pas après un retour en arrière).
+        extra: api.online()
+          ? (parent, res, test) => {
+              const box = crowdBox(parent);
+              if (day.attempts[i]) return crowdFail(box, 'Tu as rejoué ce test sur un nouveau plateau : pas de comparaison possible avec les autres joueurs.');
+              const req = live && !day.sent?.[i] ? api.sendAnswer(key, i, res) : api.getCrowd(key, i);
+              req
+                .then((data) => {
+                  day.sent = { ...(day.sent || {}), [i]: true };
+                  store.save();
+                  renderCrowd(box, test, res, data);
+                })
+                .catch(() => crowdFail(box));
+            }
+          : null,
         nextLabel: i === set.length - 1 ? 'Voir les résultats' : 'Test suivant',
       });
     }
@@ -187,9 +223,12 @@ function showDayResults(key, fresh = false) {
   const day = store.getDay(key);
   renderResults({
     results: day.results,
-    heading: `Défi n°${day.num}, ${formatDateFr(key)}`,
+    heading: `Défi n°${day.num}, ${formatDateFr(key)}${isIllusionDay(key) ? ', dimanche des illusions' : ''}`,
     shareHead: `Percepto n°${day.num}`,
     fresh,
+    ranking: { key, submit: key === currentKey() },
+    defiSrc: { k: 'j', s: key },
+    defi: store.defiFor(key),
     actions: `<a class="btn btn-primary" href="#/illimite">Jouer en illimité</a><a class="btn" href="#/profil">Voir mon profil</a>`,
   });
 }
@@ -217,8 +256,9 @@ function archive() {
 
 /* ---------- Illimité ---------- */
 
-async function unlimited(signal) {
-  const set = buildSet(`illimite:${Date.now()}:${Math.random()}`, TESTS);
+async function unlimited(signal, defi = null) {
+  const seed = defi ? defi.s : `illimite:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+  const set = seedSet(seed);
   const stage = buildStage(app, { total: set.length });
   const results = [];
   try {
@@ -236,12 +276,14 @@ async function unlimited(signal) {
       });
     }
     const s = summarize(results, REG);
-    store.recordUnlimited(s.total);
+    if (!defi) store.recordUnlimited(s.total);
     renderResults({
       results,
-      heading: `Série illimitée, ton record : ${store.stats(currentKey()).unlimited.best}`,
+      heading: defi ? `Défi de ${defi.n || 'ton ami'}` : `Série illimitée, ton record : ${store.stats(currentKey()).unlimited.best}`,
       shareHead: 'Percepto illimité',
       fresh: true,
+      defiSrc: { k: 's', s: seed },
+      defi,
       actions: `<button class="btn btn-primary" type="button" id="again">Nouvelle série</button><a class="btn" href="#/">Retour au défi</a>`,
     });
     document.getElementById('again').onclick = () => unlimited(freshSignal());
@@ -330,7 +372,7 @@ async function survie(signal) {
 
 /* ---------- Résultats ---------- */
 
-function renderResults({ results, heading, shareHead, actions, fresh = false }) {
+function renderResults({ results, heading, shareHead, actions, fresh = false, ranking = null, defiSrc = null, defi = null }) {
   const s = summarize(results, REG);
   const anim = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo(0, 0);
@@ -349,10 +391,14 @@ function renderResults({ results, heading, shareHead, actions, fresh = false }) 
           <p class="persona-why">${esc(s.persona.why)}</p>
         </div>
       </div>
+      ${defi ? compareHtml(defi, results) : ''}
       <div class="share-row">
         <button class="btn btn-primary" type="button" id="share">Partager mon score</button>
+        ${defiSrc ? `<button class="btn" type="button" id="defier">${defi ? 'Renvoyer le défi' : 'Défier un ami'}</button>` : ''}
         <span class="share-status" aria-live="polite"></span>
       </div>
+      ${defiSrc && !store.pseudo() ? '<p class="defi-tip">Astuce : choisis un pseudo dans <a href="#/profil">ton profil</a> pour que ton ami sache qui le défie.</p>' : ''}
+      ${ranking && api.online() ? '<section class="rank" id="rank"><h2>Classement du jour</h2><p class="crowd-wait">Chargement du classement…</p></section>' : ''}
       <h2>Détail des tests</h2>
       <ol class="detail">${results
         .map(
@@ -379,12 +425,164 @@ function renderResults({ results, heading, shareHead, actions, fresh = false }) 
     };
     requestAnimationFrame(step);
   }
+  const status = (how) =>
+    (app.querySelector('.share-status').textContent =
+      how === 'partagé' ? 'Partagé.' : how === 'copié' ? 'Copié, il ne reste qu’à coller.' : 'Copie impossible sur ce navigateur.');
   document.getElementById('share').onclick = async () => {
-    const txt = shareText({ head: shareHead, summary: s, results, url: location.origin + location.pathname });
-    const how = await share(txt);
-    app.querySelector('.share-status').textContent =
-      how === 'partagé' ? 'Partagé.' : how === 'copié' ? 'Copié, il ne reste qu’à coller.' : 'Copie impossible sur ce navigateur.';
+    const rk = ranking ? store.getDay(ranking.key)?.rank : null;
+    const txt = shareText({ head: shareHead, summary: s, results, url: location.origin + location.pathname, rank: rk });
+    status(await share(txt));
   };
+  if (defiSrc) {
+    document.getElementById('defier').onclick = async () => {
+      const code = encodeDefi({ ...defiSrc, n: store.pseudo(), results });
+      const who = store.pseudo() ? `${store.pseudo()} te` : 'Je te';
+      status(await share(`${who} défie sur Percepto : ${s.total}/${s.max}. Les mêmes ${results.length} tests, à toi de faire mieux !\n${defiLink(code)}`));
+    };
+  }
+  if (ranking && api.online()) {
+    const day = store.getDay(ranking.key);
+    fillRanking(document.getElementById('rank'), ranking.key, ranking.submit && day?.done ? day.total : null);
+  }
+}
+
+/* ---------- Défi entre amis ---------- */
+
+function compareHtml(d, mine) {
+  const who = esc(d.n || 'Ton ami');
+  const col = esc(d.n || 'Ami');
+  const rows = mine
+    .map((r, k) => {
+      const theirs = d.i[k] === r.testId ? d.r[k] : null;
+      const cls = theirs === null ? '' : r.score > theirs ? ' win' : r.score < theirs ? ' lose' : ' tie';
+      return `<li class="cmp-row${cls}"><span class="d-name">${esc(REG[r.testId]?.name ?? 'Jeu retiré')}</span><span class="cmp-me">${r.score}</span><span class="cmp-them">${theirs ?? '–'}</span></li>`;
+    })
+    .join('');
+  const me = mine.reduce((a, r) => a + r.score, 0);
+  const them = d.r.reduce((a, x) => a + x, 0);
+  const verdict =
+    me > them ? `Tu gagnes ${me} à ${them} !` : me < them ? `${who} gagne ${them} à ${me}.` : `Égalité parfaite : ${me} partout.`;
+  return `<section class="compare">
+      <h2>${d.n ? `Ton défi contre ${who}` : 'Ton défi entre amis'}</h2>
+      <p class="cmp-verdict ${me >= them ? 'win' : 'lose'}">${verdict}</p>
+      <ol class="cmp"><li class="cmp-row cmp-head"><span class="d-name">Jeu</span><span class="cmp-me">Toi</span><span class="cmp-them">${col}</span></li>${rows}</ol>
+    </section>`;
+}
+
+function defiPage(code, signal) {
+  const d = decodeDefi(code);
+  if (!d) {
+    app.innerHTML = `<section class="page"><h1>Lien de défi invalide</h1><p class="lede">Ce lien est incomplet ou abîmé. Demande à ton ami de te le renvoyer.</p><a class="btn btn-primary" href="#/">Aller au défi du jour</a></section>`;
+    return;
+  }
+  const who = esc(d.n || 'Un ami');
+  const total = d.r.reduce((a, x) => a + x, 0);
+  let what;
+  let go;
+  if (d.k === 'j') {
+    const num = puzzleNumber(d.s);
+    if (d.s < LAUNCH || num > puzzleNumber(currentKey())) {
+      app.innerHTML = `<section class="page"><h1>Défi introuvable</h1><p class="lede">Ce défi n’existe pas (encore).</p><a class="btn btn-primary" href="#/">Aller au défi du jour</a></section>`;
+      return;
+    }
+    store.setDefi(d.s, d);
+    if (store.getDay(d.s)?.done) return (location.hash = `#/archive/${num}`);
+    what = `le défi n°${num} (${formatDateFr(d.s)})`;
+    go = () => (location.hash = d.s === currentKey() ? '#/jouer' : `#/archive/${num}`);
+  } else {
+    what = `une série de ${d.r.length} tests`;
+    go = () => unlimited(signal, d);
+  }
+  app.innerHTML = `
+    <section class="page defi-intro">
+      <p class="today-label">Défi entre amis</p>
+      <h1>${who} te défie !</h1>
+      <p class="defi-score"><span class="big">${total}</span><span class="of">/${d.r.length * 100}</span></p>
+      <p class="lede">${who} a obtenu ce score sur ${esc(what)}. Tu vas jouer exactement les mêmes tests, avec les mêmes plateaux. À la fin, vos scores seront comparés jeu par jeu.</p>
+      <button class="btn btn-primary btn-big" type="button" id="go">Relever le défi</button>
+    </section>`;
+  document.getElementById('go').onclick = go;
+}
+
+/* ---------- Classement ---------- */
+
+function rankingHtml(data, key) {
+  const pct = data.me ? `<p class="rank-me">Tu fais mieux que <strong>${data.me.mieuxQue} %</strong> des ${plural(data.n, 'joueur')} (${data.me.rang}${data.me.rang === 1 ? 're' : 'e'} place, ${data.me.total} points).</p>` : '';
+  const list = data.top.length
+    ? `<ol class="rank-top">${data.top
+        .map((r) => `<li class="${r.moi ? 'me' : ''}"><span class="r-pos">${r.rang}</span><span class="r-name">${esc(r.nom)}${r.moi ? ' <em>(toi)</em>' : ''}</span><span class="r-total">${r.total}</span></li>`)
+        .join('')}</ol>`
+    : '<p>Personne n’a encore terminé ce défi. Sois le premier !</p>';
+  const count = data.n ? `<p class="rank-n">${plural(data.n, 'joueur')} ${data.n > 1 ? 'ont' : 'a'} terminé le défi du ${formatDateFr(key)}.</p>` : '';
+  const form = `<form class="pseudo-form" id="pseudo-form">
+      <label for="pseudo">Ton pseudo dans le classement <small>(facultatif, sinon « Anonyme »)</small></label>
+      <div><input id="pseudo" name="pseudo" maxlength="20" autocomplete="nickname" value="${esc(store.pseudo())}" placeholder="2 à 20 caractères"><button class="btn" type="submit">Enregistrer</button></div>
+      <p class="pseudo-status" aria-live="polite"></p>
+    </form>`;
+  return `${pct}${list}${count}${form}`;
+}
+
+function bindPseudo(el, refresh) {
+  const f = el.querySelector('#pseudo-form');
+  if (!f) return;
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const st = f.querySelector('.pseudo-status');
+    const nom = f.pseudo.value.normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (nom.length < 2 || nom.length > 20 || !/^[\p{L}\p{N} _.'’-]+$/u.test(nom)) {
+      st.textContent = 'Pseudo : 2 à 20 lettres, chiffres ou espaces.';
+      return;
+    }
+    store.setPseudo(nom);
+    if (!api.online()) return (st.textContent = 'Pseudo enregistré.');
+    st.textContent = 'Enregistrement…';
+    try {
+      await api.savePseudo(nom);
+      st.textContent = 'Pseudo enregistré.';
+      refresh?.();
+    } catch {
+      st.textContent = 'Pseudo enregistré sur cet appareil. Il sera envoyé au classement à ta prochaine partie.';
+    }
+  };
+}
+
+async function fillRanking(el, key, submitTotal) {
+  if (!el) return;
+  const head = el.querySelector('h2')?.outerHTML ?? '';
+  try {
+    const data = submitTotal !== null ? await api.sendGame(key, submitTotal, store.pseudo() || undefined) : await api.getRanking(key);
+    const day = store.getDay(key);
+    if (day && data.me) {
+      day.rank = { mieuxQue: data.me.mieuxQue, n: data.n };
+      store.save();
+    }
+    el.innerHTML = head + rankingHtml(data, key);
+    bindPseudo(el, () => fillRanking(el, key, null));
+  } catch {
+    el.innerHTML = head + '<p class="crowd-wait">Le classement n’est pas disponible pour l’instant. Réessaie dans une minute.</p>';
+  }
+}
+
+function classement(key) {
+  const num = puzzleNumber(key);
+  const today = puzzleNumber(currentKey());
+  app.innerHTML = `
+    <section class="page">
+      <h1>Classement</h1>
+      <nav class="rank-nav" aria-label="Choisir le défi">
+        ${num > 1 ? `<a class="btn" href="#/classement/${num - 1}">Défi précédent</a>` : '<span></span>'}
+        <span class="rank-day">Défi n°${num}${isIllusionDay(key) ? ', illusions' : ''}</span>
+        ${num < today ? `<a class="btn" href="#/classement/${num + 1}">Défi suivant</a>` : '<span></span>'}
+      </nav>
+      <section class="rank" id="rank"><h2>${esc(formatDateFr(key))}</h2><p class="crowd-wait">Chargement du classement…</p></section>
+      <p class="rank-note">Seule ta première partie de chaque défi compte. Le classement montre les dix meilleurs scores.</p>
+    </section>`;
+  if (!api.online()) {
+    document.getElementById('rank').innerHTML = '<p>Le classement n’est pas activé sur ce site.</p>';
+    return;
+  }
+  const day = store.getDay(key);
+  fillRanking(document.getElementById('rank'), key, key === currentKey() && day?.done ? day.total : null);
 }
 
 /* ---------- Entraînement ---------- */
@@ -396,6 +594,10 @@ function practiceList() {
     <section class="page">
       <h1>Entraînement</h1>
       <p class="lede">Chaque test, seul, autant de fois que tu veux, au niveau de ton choix.</p>
+      <a class="seuil-callout" href="#/seuil">
+        <strong>Mode Seuil : trouve ta limite</strong>
+        <span>Huit essais sur un même jeu. La difficulté monte quand tu réussis et baisse quand tu rates, jusqu’à mesurer ton vrai niveau.</span>
+      </a>
       <ul class="tiles">${tests
         .map(
           (t) => `<li><a class="tile" href="#/entrainement/${t.id}" style="--fc:${familyColor(t.family)}">
@@ -451,6 +653,113 @@ function practiceTest(id, signal) {
   start();
 }
 
+/* ---------- Mode Seuil ---------- */
+
+const SEUIL_ESSAIS = 8;
+const niveau = (L) => 1 + L * 9; // difficulté 0–1 affichée de 1 à 10
+const fmtNiv = (v) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+
+function seuilList() {
+  const me = store.seuils();
+  const order = [...new Set(TESTS.map((t) => t.family))];
+  const tests = TESTS.filter((t) => t.seuil !== false).sort((a, b) => order.indexOf(a.family) - order.indexOf(b.family));
+  app.innerHTML = `
+    <section class="page">
+      <a class="back" href="#/entrainement">Entraînement</a>
+      <h1>Mode Seuil</h1>
+      <p class="lede">Choisis un jeu. Tu joues ${SEUIL_ESSAIS} essais : à chaque réussite (70 ou plus) le suivant est plus difficile, à chaque échec (moins de 50) il est plus facile. Ton seuil est le niveau, sur 10, où tu réussis environ une fois sur deux.</p>
+      <ul class="tiles">${tests
+        .map((t) => {
+          const m = me[t.id];
+          return `<li><a class="tile" href="#/seuil/${t.id}" style="--fc:${familyColor(t.family)}">
+            <span class="tile-icon">${familyIcon(t.family)}</span>
+            <strong>${esc(t.name)}</strong>
+            <span>${m ? `Niveau ${fmtNiv(m.level)} sur 10, précision ±${esc(t.format(m.prec))}` : 'Pas encore mesuré'}</span>
+          </a></li>`;
+        })
+        .join('')}</ul>
+    </section>`;
+}
+
+function stairSvg(levels, scores) {
+  const W = 320;
+  const H = 120;
+  const X = (i) => 24 + (i * (W - 40)) / (levels.length - 1 || 1);
+  const Y = (v) => H - 16 - ((v - 1) / 9) * (H - 30);
+  const path = levels.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
+  const dots = levels
+    .map((v, i) => (i < scores.length ? `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="6" class="st-dot s-${band(scores[i])}"/>` : ''))
+    .join('');
+  const grid = [1, 5.5, 10].map((v) => `<line x1="20" x2="${W - 10}" y1="${Y(v)}" y2="${Y(v)}" class="st-grid"/><text x="2" y="${Y(v) + 4}" class="st-lab">${fmtNiv(v)}</text>`).join('');
+  return `<svg class="stair" viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la difficulté au fil des essais">${grid}<path d="${path}" class="st-line"/>${dots}</svg>`;
+}
+
+async function seuilRun(id, signal) {
+  const test = REG[id];
+  const stage = buildStage(app, { total: SEUIL_ESSAIS });
+  let L = 0.2;
+  let step = 0.2;
+  let dir = 0;
+  const levels = [];
+  const results = [];
+  try {
+    for (let i = 0; i < SEUIL_ESSAIS; i++) {
+      setProgress(stage, results, i);
+      levels.push(niveau(L));
+      const item = { testId: id, level: L, seed: `seuil:${Date.now()}:${Math.random()}` };
+      await playTest(stage, test, item, {
+        index: i,
+        total: SEUIL_ESSAIS,
+        signal,
+        label: `Mode Seuil, essai ${i + 1} sur ${SEUIL_ESSAIS}, niveau ${fmtNiv(niveau(L))} sur 10`,
+        onResult: (res) => {
+          results.push(res);
+          store.pushHistory(historyEntry(res, 'seuil'));
+          const d = res.score >= 70 ? 1 : res.score < 50 ? -1 : 0;
+          if (d) {
+            if (dir && d !== dir) step = Math.max(0.05, step / 2);
+            dir = d;
+            L = Math.max(0, Math.min(1, L + d * step));
+          }
+          if (i < SEUIL_ESSAIS - 1)
+            stage.hint.textContent =
+              d > 0 ? 'Réussi : l’essai suivant sera plus difficile.' : d < 0 ? 'Raté : l’essai suivant sera plus facile.' : 'Entre 50 et 70 : même difficulté pour l’essai suivant.';
+        },
+        nextLabel: i === SEUIL_ESSAIS - 1 ? 'Voir ma mesure' : 'Essai suivant',
+      });
+    }
+    levels.push(niveau(L));
+    const tail = levels.slice(-4);
+    const level = Math.round((tail.reduce((a, b) => a + b, 0) / tail.length) * 10) / 10;
+    const mags = results.map((r) => r.mag).sort((a, b) => a - b);
+    const prec = (mags[(mags.length - 1) >> 1] + mags[mags.length >> 1]) / 2;
+    const { record, prev } = store.recordSeuil(id, { level, prec, date: todayKey() });
+    window.scrollTo(0, 0);
+    app.innerHTML = `
+      <section class="results fresh">
+        <div class="results-card">
+          <p class="results-label">Mode Seuil, ${esc(test.name)}</p>
+          <p class="results-total"><span class="big" id="total">${fmtNiv(level)}</span><span class="of">/10</span></p>
+          <p class="results-title">${record && prev ? 'Nouveau record !' : prev ? `Ton record : ${fmtNiv(prev.best ?? prev.level)} sur 10` : 'Ta première mesure'}</p>
+          ${stairSvg(levels, results.map((r) => r.score))}
+          <p class="seuil-prec">Ta précision typique : <strong>±${esc(test.format(prec))}</strong></p>
+          <p class="seuil-why">C’est l’écart médian de tes ${SEUIL_ESSAIS} essais. Ton niveau est la difficulté où tu réussis environ une fois sur deux.</p>
+        </div>
+        <div class="actions"><a class="btn btn-primary" href="#/seuil/${id}" id="again">Recommencer</a><a class="btn" href="#/seuil">Autres jeux</a></div>
+      </section>`;
+    document.getElementById('again').onclick = (e) => {
+      e.preventDefault();
+      seuilRun(id, freshSignal());
+    };
+    if (record && prev) {
+      fanfare();
+      confetti(document.getElementById('total'), 90);
+    } else chime(Math.round(level * 10));
+  } catch (e) {
+    if (!isAbort(e)) throw e;
+  }
+}
+
 /* ---------- Profil ---------- */
 
 function profile() {
@@ -478,6 +787,16 @@ function profile() {
       </li>`;
     })
     .filter(Boolean);
+
+  const me = store.seuils();
+  const carte = TESTS.filter((t) => me[t.id]).map((t) => {
+    const m = me[t.id];
+    return `<li>
+      <span class="s-name">${esc(t.name)}</span>
+      <span class="s-track" aria-hidden="true"><span class="s-fill s-a" style="width:${(m.level / 10) * 100}%"></span></span>
+      <span class="s-val">${fmtNiv(m.level)}<small> /10, ±${esc(t.format(m.prec))}</small></span>
+    </li>`;
+  });
 
   app.innerHTML = `
     <section class="page">
@@ -513,10 +832,27 @@ function profile() {
           : '<p>Il faut au moins trois essais sur un même test pour dégager une tendance. Le défi du jour, l’illimité et l’entraînement comptent tous.</p>'
       }
 
+      <h2>Ta carte perceptive</h2>
+      ${
+        carte.length
+          ? `<p>Tes seuils mesurés en mode Seuil : le niveau atteint sur 10 et ta précision typique.</p><ul class="strengths">${carte.join('')}</ul><p><a href="#/seuil">Mesurer un autre jeu</a></p>`
+          : '<p>Pas encore de mesure. <a href="#/seuil">Essaie le mode Seuil</a> pour connaître ta vraie limite sur chaque jeu.</p>'
+      }
+
+      <h2>Ton pseudo</h2>
+      <p>Il apparaît dans le classement et dans les défis que tu envoies à tes amis.</p>
+      <section class="rank" id="me-pseudo"><form class="pseudo-form" id="pseudo-form"><label for="pseudo">Pseudo <small>(facultatif)</small></label><div><input id="pseudo" name="pseudo" maxlength="20" autocomplete="nickname" placeholder="2 à 20 caractères"><button class="btn" type="submit">Enregistrer</button></div><p class="pseudo-status" aria-live="polite"></p></form></section>
+
       <h2>Tes données</h2>
-      <p>Tout est enregistré dans ce navigateur uniquement. Effacer remet ton profil à zéro.</p>
+      <p>Ton profil est enregistré dans ce navigateur. Seuls tes réponses et ton score du défi du jour sont envoyés, anonymement (avec ton pseudo si tu en as choisi un), pour la comparaison avec les autres joueurs et le classement. Effacer remet ton profil à zéro.</p>
       <button class="btn" type="button" id="reset">Effacer mes données</button>
     </section>`;
+
+  const pf = document.getElementById('me-pseudo');
+  if (pf) {
+    pf.querySelector('#pseudo').value = store.pseudo();
+    bindPseudo(pf);
+  }
 
   const reset = document.getElementById('reset');
   reset.onclick = () => {
@@ -548,3 +884,4 @@ paintSound();
 
 window.addEventListener('hashchange', route);
 route();
+api.wake();

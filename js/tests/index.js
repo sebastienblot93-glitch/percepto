@@ -30,6 +30,9 @@ import luminosite from './luminosite.js';
 import carte from './carte.js';
 import chute from './chute.js';
 import lancer from './lancer.js';
+import fleches from './fleches.js';
+import satellites from './satellites.js';
+import letT from './letT.js';
 import miroir from './miroir.js';
 import eclair from './eclair.js';
 
@@ -65,6 +68,9 @@ export const TESTS = [
   carte,
   chute,
   lancer,
+  fleches,
+  satellites,
+  letT,
   miroir,
   eclair,
 ];

@@ -102,6 +102,7 @@ export default {
   tagline: 'Recopier une phrase vite et sans faute',
   brief: 'Recopie au clavier la phrase affichée, vite et sans faute.\nLe chrono démarre à ta première touche. 80 mots par minute sans faute valent 100 points, et chaque faute en coûte.',
   tolerance: 30,
+  seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v)} points`,
   labels: null,
 

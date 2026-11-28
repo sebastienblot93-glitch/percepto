@@ -38,8 +38,29 @@ export const DAILY = [
   'lancer', // Le lancer
   'miroir', // Le miroir
   'eclair', // Lecture éclair
+  'fleches', // Les flèches
+  'satellites', // Les satellites
+  'letT', // Le T renversé
+];
+
+// DIMANCHE DES ILLUSIONS : le dimanche, le défi ne pioche que dans cette liste
+// (complétée par la liste DAILY s'il y a moins de 10 jeux).
+export const ILLUSIONS = [
+  'cadre', // Cadre penché
+  'rails', // Les rails (Ponzo)
+  'luminosite', // Luminosité (contraste simultané)
+  'traitcache', // Le trait caché (Poggendorff)
+  'fleches', // Les flèches (Müller-Lyer)
+  'satellites', // Les satellites (Ebbinghaus)
+  'letT', // Le T renversé (verticale-horizontale)
+  'remplissage', // Remplissage (forme trompeuse)
+  'duree', // Durée remplie
+  'changement', // Le changement (cécité au changement)
 ];
 
 // MODE SURVIE : nombre de vies, et score en dessous duquel on perd une vie.
 export const SURVIE_VIES = 3;
 export const SURVIE_SEUIL = 50;
+
+// SERVEUR (foule et classement). Laisser vide pour jouer sans serveur.
+export const API = 'https://percepto-api.onrender.com';
