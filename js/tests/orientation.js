@@ -13,7 +13,7 @@ export default {
   family: 'Ensemble',
   tagline: 'Trouver l’inclinaison moyenne d’un groupe de traits',
   brief: 'Des traits plus ou moins penchés vont apparaître un instant. Retrouve leur inclinaison moyenne.',
-  tolerance: 8,
+  tolerance: 9,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop dans le sens horaire', pos: 'trop dans le sens antihoraire' },
 
@@ -32,14 +32,14 @@ export default {
       sy += Math.sin(a);
     }
     const mean = ((((Math.atan2(sy, sx) * 180) / Math.PI) / 2) % 180 + 180) % 180;
-    return { lines, mean, flash: Math.round(1500 - L * 700), start: rng.float(0, 180) };
+    return { lines, mean, flash: Math.round(2600 - L * 1000), start: rng.float(0, 180) };
   },
 
   async run(ctx, t) {
     const g = ctx.g;
     ctx.board.clear();
     ctx.hint('Regarde…');
-    await ctx.wait(600);
+    await ctx.wait(900);
     for (const l of t.lines) seg(g, l.x, l.y, l.o, 38, C.blanc, 7);
     await ctx.wait(t.flash);
     let o = t.start;

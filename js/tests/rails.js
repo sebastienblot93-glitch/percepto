@@ -30,7 +30,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux barres malgré la perspective',
   brief: 'Règle la barre bleue pour qu’elle ait exactement la même longueur à l’écran que la barre blanche.',
-  tolerance: 5,
+  tolerance: 6,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'à contre-courant de l’illusion', pos: 'dans le sens de l’illusion', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 

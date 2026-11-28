@@ -23,7 +23,7 @@ export default {
   family: 'Son',
   tagline: 'Situer une note par rapport à une autre',
   brief: 'Deux notes vont jouer. La première est au centre de l’échelle : place la seconde à la bonne hauteur.',
-  tolerance: 1.5,
+  tolerance: 1.8,
   format: (v) => `${fmt(v, 1)} demi-ton${Math.abs(v) >= 2 ? 's' : ''}`,
   labels: { neg: 'intervalle trop petit', pos: 'intervalle trop grand', personaNeg: 'Le Discret', personaPos: 'Le Lyrique' },
 

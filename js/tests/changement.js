@@ -3,8 +3,8 @@ import { fmt } from './util.js';
 
 const COLORS = [C.corail, C.lavande, C.menthe, C.blanc, C.rose];
 const SHAPES = ['rond', 'carré', 'triangle'];
-const LIMIT = 25000;
-const PENALTY = 2000;
+const LIMIT = 40000;
+const PENALTY = 1500;
 
 function shape(g, it) {
   if (it.gone) return;
@@ -30,8 +30,7 @@ export default {
   family: 'Attention',
   tagline: 'Repérer ce qui change entre deux images',
   brief: 'Deux images presque identiques vont alterner. Clique sur la forme qui change, le plus vite possible.',
-  tolerance: 6000,
-  noBet: true,
+  tolerance: 8000,
   format: (v) => `${fmt(v / 1000, 1)} s`,
   labels: null,
 
@@ -83,10 +82,10 @@ export default {
       });
       ctx.animate((el, now) => {
         if (t0 === null) t0 = now;
-        const ph = el % 1360;
+        const ph = el % 1900;
         ctx.board.clear();
-        if (ph < 560) this.draw(ctx, t, 'A');
-        else if (ph >= 680 && ph < 1240) this.draw(ctx, t, 'B');
+        if (ph < 800) this.draw(ctx, t, 'A');
+        else if (ph >= 950 && ph < 1750) this.draw(ctx, t, 'B');
         for (const w of wrong) {
           if (now - w.at > 700) continue;
           line(ctx.g, w.x - 22, w.y - 22, w.x + 22, w.y + 22, C.erreur, 7);
@@ -102,7 +101,7 @@ export default {
 
   error: (a) => a,
   gapText: (a) => (a >= LIMIT ? 'Pas trouvé à temps.' : `Trouvé en ${fmt(a / 1000, 1)} s.`),
-  describe: (t) => `La forme entourée ${CHANGE_TEXT[t.kind]}. Chaque clic raté coûte 2 s.`,
+  describe: (t) => `La forme entourée ${CHANGE_TEXT[t.kind]}. Chaque clic raté coûte 1,5 s.`,
 
   reveal(ctx, t) {
     this.draw(ctx, t, 'A');

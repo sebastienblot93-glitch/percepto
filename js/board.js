@@ -41,7 +41,19 @@ export function createBoard(canvas) {
   };
 }
 
+// Halo autour des deux couleurs qui portent le sens : toi et la vérité.
+const GLOW = new Set(['#58C6E6', '#F4C247']);
+
+function glow(g, color, blur) {
+  if (GLOW.has(color)) {
+    g.shadowColor = color;
+    g.shadowBlur = blur;
+  }
+}
+
 export function circle(g, x, y, r, fill, stroke, lw = 4) {
+  g.save();
+  glow(g, fill || stroke, 26);
   g.beginPath();
   g.arc(x, y, r, 0, Math.PI * 2);
   if (fill) {
@@ -53,10 +65,12 @@ export function circle(g, x, y, r, fill, stroke, lw = 4) {
     g.lineWidth = lw;
     g.stroke();
   }
+  g.restore();
 }
 
 export function line(g, x1, y1, x2, y2, color, lw = 4, dash) {
   g.save();
+  glow(g, color, 16);
   g.beginPath();
   if (dash) g.setLineDash(dash);
   g.moveTo(x1, y1);

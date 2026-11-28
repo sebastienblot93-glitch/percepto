@@ -2,7 +2,9 @@ import { TESTS, REG } from './tests/index.js';
 import { buildStage, setProgress, playTest, band } from './engine.js';
 import { todayKey, puzzleNumber, keyFromNumber, formatDateFr, buildSet, LAUNCH, TESTS_PER_DAY } from './daily.js';
 import * as store from './storage.js';
-import { summarize, title, MARGINS } from './score.js';
+import { summarize, title } from './score.js';
+import { chime, fanfare, effectsOn, setEffects } from './audio.js';
+import { confetti } from './fx.js';
 import { shareText, share } from './share.js';
 
 const app = document.getElementById('app');
@@ -23,7 +25,7 @@ function freshSignal() {
 }
 
 function historyEntry(res, mode, date) {
-  return { t: res.testId, n: res.norm, s: res.score, m: res.margin, h: res.hit, d: date ?? todayKey(), mo: mode };
+  return { t: res.testId, n: res.norm, s: res.score, d: date ?? todayKey(), mo: mode };
 }
 
 /* ---------- Navigation ---------- */
@@ -118,15 +120,13 @@ function home() {
         : ''
     }
     <section class="measures">
-      <h2>Trois mesures par partie</h2>
-      <dl>
-        <dt>Précision</dt>
-        <dd>L’écart entre ta réponse et la vérité, noté de 0 à 100 à chaque test.</dd>
-        <dt>Lucidité</dt>
-        <dd>Après chaque réponse, tu paries sur ta marge d’erreur. Une marge étroite et juste rapporte gros.</dd>
-        <dt>Biais</dt>
-        <dd>Le sens de tes erreurs : trop tôt ou trop tard, trop ou trop peu. Ton profil se dessine au fil des jours.</dd>
-      </dl>
+      <h2>Comment ça marche</h2>
+      <ol class="steps">
+        <li><strong>Regarde, écoute.</strong> Chaque test montre quelque chose un instant : des points, un rythme, un mouvement.</li>
+        <li><strong>Réponds au jugé.</strong> Pas de règle ni de chronomètre : seulement tes sens.</li>
+        <li><strong>Découvre l’écart.</strong> La bonne réponse apparaît à côté de la tienne, avec une note sur 100.</li>
+      </ol>
+      <p class="measures-note">Au fil des jours, ton profil révèle le sens de tes erreurs : trop tôt ou trop tard, trop ou trop peu.</p>
     </section>`;
 }
 
@@ -167,18 +167,19 @@ async function playDay(key, signal) {
     day.finishedOn = todayKey();
     day.total = summarize(day.results, REG).total;
     store.save();
-    showDayResults(key);
+    showDayResults(key, true);
   } catch (e) {
     if (!isAbort(e)) throw e;
   }
 }
 
-function showDayResults(key) {
+function showDayResults(key, fresh = false) {
   const day = store.getDay(key);
   renderResults({
     results: day.results,
     heading: `Défi n°${day.num}, ${formatDateFr(key)}`,
     shareHead: `Percepto n°${day.num}`,
+    fresh,
     actions: `<a class="btn btn-primary" href="#/illimite">Jouer en illimité</a><a class="btn" href="#/profil">Voir mon profil</a>`,
   });
 }
@@ -226,6 +227,7 @@ async function unlimited(signal) {
       results,
       heading: `Série illimitée, ton record : ${store.stats(currentKey()).unlimited.best}`,
       shareHead: 'Percepto illimité',
+      fresh: true,
       actions: `<button class="btn btn-primary" type="button" id="again">Nouvelle série</button><a class="btn" href="#/">Retour au défi</a>`,
     });
     document.getElementById('again').onclick = () => unlimited(freshSignal());
@@ -236,21 +238,25 @@ async function unlimited(signal) {
 
 /* ---------- Résultats ---------- */
 
-function renderResults({ results, heading, shareHead, actions }) {
+function renderResults({ results, heading, shareHead, actions, fresh = false }) {
   const s = summarize(results, REG);
+  const anim = fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo(0, 0);
   app.innerHTML = `
-    <section class="results">
-      <p class="results-label">${esc(heading)}</p>
-      <p class="results-total"><span class="big">${s.total}</span><span class="of">/${s.max}</span></p>
-      <p class="results-title">${esc(title(s.total, s.max))}</p>
-      <div class="bars" aria-hidden="true">${results
-        .map((r) => `<span class="bar s-${band(r.score)}" style="--h:${Math.max(4, r.score)}%"></span>`)
-        .join('')}</div>
-      <dl class="results-meta">
-        <div><dt>Lucidité</dt><dd>${s.lucidite == null ? 'Aucun pari' : s.lucidite + ' %'}</dd></div>
-        <div><dt>Profil du jour</dt><dd>${esc(s.persona.name)}</dd></div>
-      </dl>
-      <p class="persona-why">${esc(s.persona.why)}</p>
+    <section class="results${anim ? ' fresh' : ''}">
+      <div class="results-card">
+        <p class="results-label">${esc(heading)}</p>
+        <p class="results-total"><span class="big" id="total">${anim ? 0 : s.total}</span><span class="of">/${s.max}</span></p>
+        <p class="results-title">${esc(title(s.total, s.max))}</p>
+        <div class="bars" aria-hidden="true">${results
+          .map((r, i) => `<span class="bar s-${band(r.score)}" style="--h:${Math.max(4, r.score)}%;--i:${i}"></span>`)
+          .join('')}</div>
+        <div class="persona">
+          <p class="persona-label">Profil du jour</p>
+          <p class="persona-name">${esc(s.persona.name)}</p>
+          <p class="persona-why">${esc(s.persona.why)}</p>
+        </div>
+      </div>
       <div class="share-row">
         <button class="btn btn-primary" type="button" id="share">Partager mon score</button>
         <span class="share-status" aria-live="polite"></span>
@@ -258,13 +264,29 @@ function renderResults({ results, heading, shareHead, actions }) {
       <h2>Détail des tests</h2>
       <ol class="detail">${results
         .map(
-          (r) => `<li><span class="d-name">${esc(REG[r.testId].name)}</span><span class="d-gap">${esc(r.gap)}${
-            r.margin ? (r.hit ? ' Pari gagné.' : ' Pari perdu.') : ''
-          }</span><span class="d-score s-${band(r.score)}">${r.score}</span></li>`,
+          (r) =>
+            `<li><span class="d-name">${esc(REG[r.testId].name)}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
+              r.score,
+            )}">${r.score}</span></li>`,
         )
         .join('')}</ol>
       <div class="actions">${actions}</div>
     </section>`;
+  if (anim) {
+    const el = document.getElementById('total');
+    const t0 = performance.now();
+    const dur = 1400;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(s.total * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(step);
+      else if (s.total / s.max >= 0.74) {
+        fanfare();
+        confetti(el, 110);
+      } else chime(Math.round((s.total / s.max) * 100));
+    };
+    requestAnimationFrame(step);
+  }
   document.getElementById('share').onclick = async () => {
     const txt = shareText({ head: shareHead, summary: s, results, url: location.origin + location.pathname });
     const how = await share(txt);
@@ -339,12 +361,13 @@ function practiceTest(id, signal) {
 function profile() {
   const st = store.stats(currentKey());
   const h = store.history();
-  const bets = MARGINS.map((m) => {
-    const rows = h.filter((e) => e.m === m.id);
-    const won = rows.filter((e) => e.h).length;
-    return { m, n: rows.length, won };
-  });
-  const totalBets = bets.reduce((s, b) => s + b.n, 0);
+  // Score moyen par test, du meilleur au moins bon.
+  const strengths = TESTS.map((t) => {
+    const rows = h.filter((e) => e.t === t.id);
+    return { t, n: rows.length, avg: rows.length ? Math.round(rows.reduce((a, e) => a + e.s, 0) / rows.length) : null };
+  })
+    .filter((x) => x.n)
+    .sort((a, b) => b.avg - a.avg);
 
   const biasRows = TESTS.filter((t) => t.labels?.neg)
     .map((t) => {
@@ -372,19 +395,19 @@ function profile() {
         <div><dt>Record illimité</dt><dd>${st.unlimited.games ? st.unlimited.best : 'Aucun'}</dd></div>
       </dl>
 
-      <h2>Ta lucidité</h2>
+      <h2>Tes points forts</h2>
       ${
-        totalBets
-          ? `<p>Quand tu choisis une marge, la vérité tombe-t-elle dedans ?</p>
-            <ul class="calib">${bets
+        strengths.length
+          ? `<p>Ton score moyen sur chaque test joué.</p><ul class="strengths">${strengths
               .map(
-                (b) => `<li><span class="c-name">${b.m.label}</span><span class="c-val">${
-                  b.n ? `${b.won} sur ${b.n} gagnés (${Math.round((b.won / b.n) * 100)} %)` : 'Jamais choisi'
-                }</span></li>`,
+                (x) => `<li>
+                  <span class="s-name">${esc(x.t.name)}</span>
+                  <span class="s-track" aria-hidden="true"><span class="s-fill s-${band(x.avg)}" style="width:${Math.max(3, x.avg)}%"></span></span>
+                  <span class="s-val">${x.avg}<small> / ${plural(x.n, 'essai')}</small></span>
+                </li>`,
               )
-              .join('')}</ul>
-            <p class="note">Si « Au millimètre » gagne rarement, tu te surestimes. Si « Large » gagne toujours, tu peux oser plus serré.</p>`
-          : '<p>Joue un défi pour voir comment tes paris se comportent.</p>'
+              .join('')}</ul>`
+          : '<p>Joue un défi ou un entraînement pour voir tes points forts.</p>'
       }
 
       <h2>Tes biais</h2>
@@ -411,6 +434,21 @@ function profile() {
     reset.classList.add('btn-danger');
   };
 }
+
+/* ---------- Effets sonores ---------- */
+
+const soundBtn = document.getElementById('sound');
+function paintSound() {
+  const on = effectsOn();
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.title = on ? 'Couper les effets sonores' : 'Activer les effets sonores';
+}
+soundBtn.addEventListener('click', () => {
+  setEffects(!effectsOn());
+  paintSound();
+  if (effectsOn()) chime(80);
+});
+paintSound();
 
 window.addEventListener('hashchange', route);
 route();

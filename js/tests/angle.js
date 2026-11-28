@@ -17,7 +17,7 @@ export default {
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
   brief: (t) => `Oriente le trait plein pour former un angle de ${t.target}° avec le pointillé, dans le sens inverse des aiguilles d’une montre.`,
-  tolerance: 7,
+  tolerance: 8,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },
 

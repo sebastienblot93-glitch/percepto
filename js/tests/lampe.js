@@ -14,7 +14,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Retrouver une source de lumière d’après les ombres',
   brief: 'Une lampe éclaire ces poteaux vus du dessus. D’après leurs ombres, place la lampe sur le cercle.',
-  tolerance: 12,
+  tolerance: 14,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'décalé dans le sens horaire', pos: 'décalé dans le sens antihoraire' },
 

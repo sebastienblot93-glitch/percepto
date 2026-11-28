@@ -24,7 +24,7 @@ export default {
   family: 'Illusion',
   tagline: 'Redresser un trait à l’intérieur d’un cadre incliné',
   brief: 'Redresse le trait pour qu’il soit parfaitement vertical. Attention, le cadre penche.',
-  tolerance: 3,
+  tolerance: 3.5,
   format: (v) => `${fmt(v, 1)}°`,
   labels: { neg: 'penché à l’opposé du cadre', pos: 'penché comme le cadre', personaNeg: "L'Indépendant", personaPos: "L'Influençable" },
 

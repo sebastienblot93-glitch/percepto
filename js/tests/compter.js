@@ -7,20 +7,20 @@ export default {
   family: 'Ensemble',
   tagline: 'Estimer un nuage de points aperçu un instant',
   brief: 'Des points vont apparaître un court instant. Estime leur nombre, sans les compter un par un.',
-  tolerance: 15,
+  tolerance: 16,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
   generate(rng, L) {
     const n = rng.int(Math.round(40 + L * 25), Math.round(70 + L * 50));
     const pts = scatter(rng, n, 410, 30);
-    return { pts, n: pts.length, flash: Math.round(1800 - L * 800), start: rng.int(60, 140) };
+    return { pts, n: pts.length, flash: Math.round(3000 - L * 1000), start: rng.int(60, 140) };
   },
 
   async run(ctx, t) {
     ctx.board.clear();
     ctx.hint('Regarde…');
-    await ctx.wait(600);
+    await ctx.wait(900);
     for (const p of t.pts) circle(ctx.g, p.x, p.y, 11, C.blanc);
     await ctx.wait(t.flash);
     ctx.board.clear();

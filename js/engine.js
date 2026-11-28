@@ -1,7 +1,9 @@
-// Le moteur : déroule un test (consigne, réponse, pari de lucidité, révélation, verdict).
+// Le moteur : déroule un test (consigne, réponse, révélation, verdict).
 import { createBoard, C, text } from './board.js';
 import { makeRng } from './rng.js';
-import { precisionScore, MARGINS, band } from './score.js';
+import { precisionScore, band, verdictWord } from './score.js';
+import { chime, tick } from './audio.js';
+import { confetti } from './fx.js';
 
 export { band };
 
@@ -15,8 +17,11 @@ export function buildStage(root, { total = 1 } = {}) {
         <p class="stage-count"></p>
         <ol class="progress" aria-label="Progression"></ol>
       </div>
-      <h1 class="stage-name"></h1>
-      <p class="stage-brief"></p>
+      <div class="stage-head">
+        <p class="stage-family"></p>
+        <h1 class="stage-name"></h1>
+        <p class="stage-brief"></p>
+      </div>
       <div class="board-wrap"><canvas class="board" role="img" aria-label="Plateau de test"></canvas></div>
       <p class="hint" aria-live="polite"></p>
       <div class="controls"></div>
@@ -27,6 +32,8 @@ export function buildStage(root, { total = 1 } = {}) {
     total,
     count: q('.stage-count'),
     progress: q('.progress'),
+    head: q('.stage-head'),
+    family: q('.stage-family'),
     name: q('.stage-name'),
     brief: q('.stage-brief'),
     canvas: q('.board'),
@@ -226,43 +233,93 @@ function drawIdle(board) {
   text(board.g, 'Appuie sur Go quand tu es prêt', 500, 500, { size: 34, color: C.dim, weight: 400 });
 }
 
-async function askMargin(ctx, test) {
-  ctx.clearControls();
-  ctx.hint('Ton pari : de combien penses-tu t’être trompé, au plus ?');
-  const wrap = document.createElement('div');
-  wrap.className = 'bets';
-  const choices = MARGINS.map((m) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'bet';
-    b.innerHTML = `<span class="bet-name">${m.label}</span><span class="bet-range">± ${test.format(
-      m.factor * test.tolerance,
-    )}</span><span class="bet-pts">${m.points} points si c’est vrai</span>`;
-    wrap.append(b);
-    return [m, b];
-  });
-  ctx.stage.controls.append(wrap);
-  choices[1][1].focus({ preventScroll: true });
-  reveal(wrap);
-  return ctx.race(new Promise((res) => choices.forEach(([m, b]) => b.addEventListener('click', () => res(m), { once: true }))));
+
+function scrollToEl(el) {
+  el.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
 }
 
-function countUp(el, to) {
-  if (reducedMotion()) {
-    el.textContent = to;
-    return;
-  }
+// Dessine la révélation sur un plateau caché, puis fond enchaîné depuis la réponse.
+function fadeReveal(ctx, test, truth, answer) {
+  const main = ctx.board;
+  const off = document.createElement('canvas');
+  off.width = main.canvas.width;
+  off.height = main.canvas.height;
+  const og = off.getContext('2d');
+  const k = off.width / 1000;
+  og.setTransform(k, 0, 0, k, 0, 0);
+  const offBoard = {
+    canvas: off,
+    g: og,
+    point: main.point,
+    clear() {
+      og.save();
+      og.setTransform(1, 0, 0, 1, 0, 0);
+      og.clearRect(0, 0, off.width, off.height);
+      og.restore();
+    },
+  };
+  test.reveal({ ...ctx, board: offBoard, g: og }, truth, answer);
+
+  const g = main.g;
+  const paint = (prev, a) => {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, main.canvas.width, main.canvas.height);
+    if (prev && a < 1) {
+      g.globalAlpha = 1 - a;
+      g.drawImage(prev, 0, 0);
+    }
+    g.globalAlpha = a;
+    g.drawImage(off, 0, 0);
+    g.restore();
+  };
+  if (reducedMotion()) return paint(null, 1);
+  const prev = document.createElement('canvas');
+  prev.width = off.width;
+  prev.height = off.height;
+  prev.getContext('2d').drawImage(main.canvas, 0, 0);
   const t0 = performance.now();
   const step = (now) => {
-    const k = Math.min(1, (now - t0) / 550);
-    el.textContent = Math.round(to * (1 - (1 - k) ** 3));
-    if (k < 1) requestAnimationFrame(step);
+    const a = Math.min(1, (now - t0) / 420);
+    paint(prev, 1 - (1 - a) ** 2);
+    if (a < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
+  main.canvas.classList.remove('pulse');
+  void main.canvas.offsetWidth;
+  main.canvas.classList.add('pulse');
 }
 
-function reveal(el) {
-  el.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+// L'anneau se remplit jusqu'au score, avec de petits tics, puis une mélodie.
+function animateRing(v, score) {
+  const n = v.querySelector('.ring-n');
+  const fg = v.querySelector('.ring-fg');
+  const set = (x) => {
+    n.textContent = x;
+    fg.setAttribute('stroke-dasharray', `${x} 100`);
+  };
+  const finish = () => {
+    set(score);
+    v.classList.add('done');
+    chime(score);
+    if (score >= 90) confetti(v.querySelector('.ring'), score >= 97 ? 70 : 40);
+  };
+  if (reducedMotion()) return finish();
+  const dur = 350 + score * 6;
+  const t0 = performance.now();
+  let last = 0;
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / dur);
+    const x = Math.round(score * (1 - (1 - k) ** 3));
+    if (x - last >= 10) {
+      last = x;
+      tick();
+    }
+    set(x);
+    if (k < 1) requestAnimationFrame(step);
+    else finish();
+  };
+  requestAnimationFrame(step);
 }
 
 export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, nextLabel = 'Test suivant' } = {}) {
@@ -270,33 +327,30 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
   const truth = test.generate(rng, item.level);
   const ctx = makeCtx(stage, rng, item.level, signal);
   try {
-    stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}, ${test.family.toLowerCase()}` : test.family;
+    stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : test.family;
+    stage.family.textContent = total > 1 ? test.family : '';
     stage.name.textContent = test.name;
     stage.brief.textContent = typeof test.brief === 'function' ? test.brief(truth) : test.brief;
+    stage.head.classList.remove('enter');
+    void stage.head.offsetWidth;
+    stage.head.classList.add('enter');
     ctx.clearControls();
     ctx.hint('');
     drawIdle(stage.board);
-    await ctx.waitButton('Go');
+    await ctx.waitButton('Go', { cls: 'btn-go' });
     onStart?.();
     ctx.clearControls();
 
     const answer = await race(ctx, test.run(ctx, truth));
     ctx.cleanup();
     ctx.clearControls();
+    ctx.hint('');
 
     const signed = test.error(answer, truth);
     const mag = test.magnitude ? test.magnitude(answer, truth) : Math.abs(signed);
     const score = precisionScore(mag, test.tolerance);
 
-    let margin = null;
-    if (!test.noBet) margin = await askMargin(ctx, test);
-    const hit = margin ? mag <= margin.factor * test.tolerance : null;
-    const luc = margin ? (hit ? margin.points : 0) : null;
-
-    ctx.clearControls();
-    ctx.hint('');
-    stage.board.clear();
-    test.reveal(ctx, truth, answer);
+    fadeReveal(ctx, test, truth, answer);
 
     const showDir = test.labels && score < 97 && (!test.magnitude || Math.abs(signed) >= 0.5 * mag);
     const gap = test.gapText
@@ -307,35 +361,29 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     const detail = test.describe ? test.describe(truth, answer) : '';
 
     const v = document.createElement('div');
-    v.className = 'verdict';
+    v.className = `verdict s-${band(score)}`;
     v.innerHTML = `
-      <p class="verdict-score"><span class="n">0</span><small>/100</small></p>
-      <p class="verdict-gap"></p>
-      <p class="verdict-detail"></p>
-      ${margin ? `<p class="verdict-bet ${hit ? 'won' : 'lost'}"></p>` : ''}`;
+      <div class="ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/>
+        </svg>
+        <span class="ring-n">0</span>
+      </div>
+      <div class="verdict-text">
+        <p class="verdict-word"></p>
+        <p class="verdict-gap"></p>
+        <p class="verdict-detail"></p>
+      </div>`;
+    v.querySelector('.ring').setAttribute('aria-label', `${score} sur 100`);
+    v.querySelector('.verdict-word').textContent = verdictWord(score);
     v.querySelector('.verdict-gap').textContent = gap;
     v.querySelector('.verdict-detail').textContent = detail;
-    if (margin) {
-      v.querySelector('.verdict-bet').textContent = hit
-        ? `Pari gagné : tu avais misé ± ${test.format(margin.factor * test.tolerance)}, +${margin.points} en lucidité.`
-        : `Pari perdu : tu avais misé ± ${test.format(margin.factor * test.tolerance)}.`;
-    }
     stage.controls.append(v);
-    countUp(v.querySelector('.n'), score);
-    reveal(v);
+    animateRing(v, score);
+    scrollToEl(v);
 
-    const result = {
-      testId: test.id,
-      level: item.level,
-      signed,
-      mag,
-      norm: signed / test.tolerance,
-      score,
-      margin: margin?.id ?? null,
-      hit,
-      luc,
-      gap,
-    };
+    const result = { testId: test.id, level: item.level, signed, mag, norm: signed / test.tolerance, score, gap };
     // Enregistré tout de suite : quitter sur l'écran de verdict ne fait pas perdre le résultat.
     onResult?.(result);
     await ctx.waitButton(nextLabel);

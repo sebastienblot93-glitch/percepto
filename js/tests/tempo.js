@@ -8,7 +8,7 @@ export default {
   family: 'Temps',
   tagline: 'Garder un rythme après que le son s’arrête',
   brief: 'Quatre bips donnent le tempo. Continue ensuite seul : tape huit fois au même rythme.',
-  tolerance: 35,
+  tolerance: 40,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 

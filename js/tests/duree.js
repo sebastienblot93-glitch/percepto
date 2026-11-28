@@ -8,7 +8,7 @@ export default {
   family: 'Temps',
   tagline: 'Comparer un silence et une durée pleine de tics',
   brief: 'Deux signaux encadrent un silence. Ensuite, maintiens l’appui exactement aussi longtemps.',
-  tolerance: 12,
+  tolerance: 14,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: "L'Impatient", personaPos: 'Le Contemplatif' },
 

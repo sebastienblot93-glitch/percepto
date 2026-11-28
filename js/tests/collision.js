@@ -14,7 +14,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant d’un choc caché',
   brief: 'Deux disques foncent l’un vers l’autre puis passent sous un cache. Tape à l’instant exact où ils se touchent.',
-  tolerance: 110,
+  tolerance: 130,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -22,7 +22,7 @@ export default {
     const r = 26;
     const xc = rng.float(420, 580);
     const tc = rng.int(1800, 2500);
-    const H = 600 + L * 800;
+    const H = 500 + L * 600;
     const maxA = (xc - r - 40) / tc;
     const maxB = (960 - xc - r) / tc;
     const vA = rng.float(maxA * 0.45, maxA);

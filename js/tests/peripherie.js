@@ -12,14 +12,14 @@ export default {
   family: 'Vision',
   tagline: 'Situer un éclair vu du coin de l’œil',
   brief: 'Garde les yeux sur la croix centrale. Un point va flasher sur le côté : retrouve sa position.',
-  tolerance: 45,
+  tolerance: 50,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop près du centre', pos: 'trop près du bord', personaNeg: 'Le Casanier', personaPos: "L'Explorateur" },
 
   generate(rng, L) {
     const r = rng.float(260, 430);
     const p = polar(rng.float(0, 360), r);
-    return { ...p, r, delay: rng.int(800, 1800), dur: Math.round(170 - L * 100), size: Math.round(17 - L * 7) };
+    return { ...p, r, delay: rng.int(800, 1800), dur: Math.round(300 - L * 140), size: Math.round(20 - L * 6) };
   },
 
   async run(ctx, t) {

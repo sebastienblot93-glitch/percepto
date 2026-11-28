@@ -26,7 +26,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Juger le volume d’un verre de forme étrange',
   brief: (t) => `Le verre va se remplir à débit constant. Arrête-le quand il contient ${t.label} de son volume.`,
-  tolerance: 6,
+  tolerance: 7,
   format: (v) => `${fmt(v)} % du volume`,
   labels: { neg: 'arrêté trop tôt', pos: 'arrêté trop tard', personaNeg: 'Le Prudent', personaPos: 'Le Gourmand' },
 
@@ -44,7 +44,7 @@ export default {
       cum.push(cum[i - 1] + r * r);
     }
     const tot = cum[N];
-    return { kind, p, target, label, cum: cum.map((v) => v / tot), dur: Math.round(7500 - L * 2500) };
+    return { kind, p, target, label, cum: cum.map((v) => v / tot), dur: Math.round(9000 - L * 2500) };
   },
 
   radius(t, h) {

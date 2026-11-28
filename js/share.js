@@ -1,13 +1,12 @@
 import { square } from './score.js';
 
 export function shareText({ head, summary, results, url }) {
-  const lines = [
-    `${head} : ${summary.total}/${summary.max}` + (summary.lucidite == null ? '' : `, lucidité ${summary.lucidite} %`),
+  return [
+    `${head} : ${summary.total}/${summary.max}`,
     results.map((r) => square(r.score)).join(''),
     `Profil du jour : ${summary.persona.name}`,
     url,
-  ];
-  return lines.join('\n');
+  ].join('\n');
 }
 
 export async function share(text) {

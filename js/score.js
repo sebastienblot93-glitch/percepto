@@ -1,29 +1,33 @@
-// Les trois marges du pari de lucidité, exprimées en multiples de la tolérance du test.
-export const MARGINS = [
-  { id: 'fin', label: 'Au millimètre', factor: 0.5, points: 100 },
-  { id: 'sur', label: 'Plutôt sûr', factor: 1, points: 60 },
-  { id: 'large', label: 'Large', factor: 2, points: 30 },
-];
-
-// Courbe en cloche : 100 si l'erreur est nulle, 61 à une tolérance, 14 à deux.
-export const precisionScore = (mag, tol) => Math.round(100 * Math.exp(-0.5 * (mag / tol) ** 2));
+// Score d'un test : courbe douce, sans chute brutale.
+// x = erreur / tolérance : 0 → 100, 0,5 → 93, 1 → 76, 2 → 45, 3 → 26, 5 → 11.
+export function precisionScore(mag, tol) {
+  const x = mag / tol;
+  return Math.round(100 / (1 + (x / 1.8) ** 2));
+}
 
 export function title(total, max) {
   const r = total / max;
-  if (r >= 0.9) return 'Œil de lynx';
-  if (r >= 0.75) return 'Fin limier';
-  if (r >= 0.6) return 'Bon pied, bon œil';
-  if (r >= 0.42) return 'À peu près';
+  if (r >= 0.88) return 'Œil de lynx';
+  if (r >= 0.74) return 'Fin limier';
+  if (r >= 0.58) return 'Bon pied, bon œil';
+  if (r >= 0.4) return 'À peu près';
   return 'Au pif';
 }
 
-export const band = (score) => (score >= 80 ? 'a' : score >= 50 ? 'b' : score >= 25 ? 'c' : 'd');
+export const band = (score) => (score >= 80 ? 'a' : score >= 55 ? 'b' : score >= 30 ? 'c' : 'd');
 export const square = (score) => ({ a: '🟩', b: '🟨', c: '🟧', d: '🟥' })[band(score)];
+
+export function verdictWord(score) {
+  if (score >= 97) return 'Parfait !';
+  if (score >= 90) return 'Excellent !';
+  if (score >= 80) return 'Très bien vu';
+  if (score >= 55) return 'Bien joué';
+  if (score >= 30) return 'Pas loin';
+  return 'À retenter';
+}
 
 export function summarize(results, registry) {
   const total = results.reduce((s, r) => s + r.score, 0);
-  const bets = results.filter((r) => r.margin);
-  const lucidite = bets.length ? Math.round(bets.reduce((s, r) => s + r.luc, 0) / bets.length) : null;
 
   // Profil du jour : le biais le plus marqué de la partie.
   let best = null;
@@ -39,5 +43,5 @@ export function summarize(results, registry) {
       }
     : { name: "L'Équilibré", why: "Aucune erreur n'a penché nettement d'un côté aujourd'hui." };
 
-  return { total, max: results.length * 100, lucidite, persona };
+  return { total, max: results.length * 100, persona };
 }
