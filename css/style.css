@@ -621,3 +621,23 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 .type-input:focus { outline: 3px solid var(--toi-fonce); outline-offset: 2px; }
 
 .controls > .color-slider { width: 100%; }
+
+/* Mode Survie : les vies */
+.hearts { display: inline-flex; gap: 4px; margin-left: 8px; vertical-align: -2px; }
+.heart {
+  width: 16px;
+  height: 14px;
+  background: var(--mauvais);
+  clip-path: path('M8 14 1.2 7.2A3.9 3.9 0 0 1 8 2.2a3.9 3.9 0 0 1 6.8 5z');
+}
+.heart.lost { background: var(--filet); }
+
+/* Lecture éclair : quatre choix */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.choices .btn { font-size: 19px; letter-spacing: 0.04em; }
+.choices .btn.right { background: var(--bon); border-color: var(--bon); color: #fff; }
+.choices .btn.wrong { background: var(--mauvais); border-color: var(--mauvais); color: #fff; }
+
+@media (max-width: 480px) {
+  .nav a { padding: 5px 6px; font-size: 13.5px; }
+}

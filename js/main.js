@@ -6,6 +6,8 @@ import { summarize, title } from './score.js';
 import { chime, fanfare, effectsOn, setEffects } from './audio.js';
 import { confetti } from './fx.js';
 import { familyColor, familyIcon } from './families.js';
+import { DAILY, SURVIE_VIES, SURVIE_SEUIL } from './config.js';
+import { makeRng } from './rng.js';
 import { shareText, share } from './share.js';
 
 const app = document.getElementById('app');
@@ -34,6 +36,8 @@ function historyEntry(res, mode, date) {
 function setNav(hash) {
   const section = hash.startsWith('#/illimite')
     ? 'illimite'
+    : hash.startsWith('#/survie')
+      ? 'survie'
     : hash.startsWith('#/entrainement')
       ? 'entrainement'
       : hash.startsWith('#/archive')
@@ -59,6 +63,7 @@ function route() {
   if (h === '#/' || h === '#') return home();
   if (h === '#/jouer') return playDay(currentKey(), signal);
   if (h === '#/illimite') return unlimited(signal);
+  if (h === '#/survie') return survie(signal);
   if (h === '#/archive') return archive();
   if ((m = h.match(/^#\/archive\/(\d+)$/))) {
     const n = Number(m[1]);
@@ -142,7 +147,7 @@ async function playDay(key, signal) {
   const day = store.ensureDay(key, num);
   store.save();
   if (day.done) return showDayResults(key);
-  const set = buildSet('jour:' + key, TESTS);
+  const set = buildSet('jour:' + key, TESTS.filter((t) => DAILY.includes(t.id)));
   const stage = buildStage(app, { total: set.length });
   try {
     for (let i = day.results.length; i < set.length; i++) {
@@ -240,6 +245,84 @@ async function unlimited(signal) {
       actions: `<button class="btn btn-primary" type="button" id="again">Nouvelle série</button><a class="btn" href="#/">Retour au défi</a>`,
     });
     document.getElementById('again').onclick = () => unlimited(freshSignal());
+  } catch (e) {
+    if (!isAbort(e)) throw e;
+  }
+}
+
+/* ---------- Survie ---------- */
+
+const hearts = (n) =>
+  `<span class="hearts" aria-label="${n} vie${n > 1 ? 's' : ''}">${'<span class="heart"></span>'.repeat(n)}${'<span class="heart lost"></span>'.repeat(
+    SURVIE_VIES - n,
+  )}</span>`;
+
+async function survie(signal) {
+  const rng = makeRng(`survie:${Date.now()}:${Math.random()}`);
+  const stage = buildStage(app, { total: 1 });
+  let lives = SURVIE_VIES;
+  const results = [];
+  let last = null;
+  try {
+    while (lives > 0) {
+      // jamais deux fois le même jeu d'affilée ; la difficulté monte avec les tests réussis
+      let test;
+      do test = rng.pick(TESTS);
+      while (test.id === last);
+      last = test.id;
+      const n = results.length;
+      const item = { testId: test.id, level: Math.min(1, n / 12), seed: `survie:${Date.now()}:${Math.random()}` };
+      let lost = false;
+      await playTest(stage, test, item, {
+        signal,
+        label: `Survie, test ${n + 1} ${hearts(lives)}`,
+        onResult: (res) => {
+          results.push(res);
+          store.pushHistory(historyEntry(res, 'survie'));
+          if (res.score < SURVIE_SEUIL) {
+            lives -= 1;
+            lost = true;
+          }
+          stage.count.innerHTML = `Survie, test ${n + 1} ${hearts(lives)}`;
+          stage.hint.textContent = lost
+            ? lives > 0
+              ? `Moins de ${SURVIE_SEUIL} : tu perds une vie.`
+              : 'Plus de vie : la partie est finie.'
+            : `Au-dessus de ${SURVIE_SEUIL} : tu gardes tes vies.`;
+        },
+        nextLabel: 'Continuer',
+      });
+    }
+    const passed = results.filter((r) => r.score >= SURVIE_SEUIL).length;
+    const record = store.recordSurvie(passed);
+    const best = store.stats(currentKey()).survie.best;
+    window.scrollTo(0, 0);
+    app.innerHTML = `
+      <section class="results fresh">
+        <div class="results-card">
+          <p class="results-label">Survie terminée</p>
+          <p class="results-total"><span class="big" id="total">${passed}</span><span class="of">test${passed > 1 ? 's' : ''} réussi${passed > 1 ? 's' : ''}</span></p>
+          <p class="results-title">${record ? 'Nouveau record !' : `Ton record : ${best}`}</p>
+          <div class="bars" aria-hidden="true">${results
+            .map((r, i) => `<span class="bar s-${band(r.score)}" style="--h:${Math.max(4, r.score)}%;--i:${i}"></span>`)
+            .join('')}</div>
+        </div>
+        <h2>Détail des tests</h2>
+        <ol class="detail">${results
+          .map(
+            (r) =>
+              `<li><span class="d-name">${esc(REG[r.testId].name)}</span><span class="d-gap">${esc(r.gap)}</span><span class="d-score s-${band(
+                r.score,
+              )}">${r.score}</span></li>`,
+          )
+          .join('')}</ol>
+        <div class="actions"><button class="btn btn-primary" type="button" id="again">Rejouer</button><a class="btn" href="#/">Retour au défi</a></div>
+      </section>`;
+    if (record && passed > 0) {
+      fanfare();
+      confetti(document.getElementById('total'), 110);
+    } else chime(passed >= 5 ? 85 : 40);
+    document.getElementById('again').onclick = () => survie(freshSignal());
   } catch (e) {
     if (!isAbort(e)) throw e;
   }
@@ -405,6 +488,7 @@ function profile() {
         <div><dt>Moyenne</dt><dd>${st.games ? st.avg : 'Aucune'}</dd></div>
         <div><dt>Meilleur défi</dt><dd>${st.games ? st.best : 'Aucun'}</dd></div>
         <div><dt>Record illimité</dt><dd>${st.unlimited.games ? st.unlimited.best : 'Aucun'}</dd></div>
+        <div><dt>Record survie</dt><dd>${st.survie.games ? plural(st.survie.best, 'test') : 'Aucun'}</dd></div>
       </dl>
 
       <h2>Tes points forts</h2>

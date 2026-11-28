@@ -31,6 +31,11 @@ import etoiles from './etoiles.js';
 import foule from './foule.js';
 import centre from './centre.js';
 import luminosite from './luminosite.js';
+import carte from './carte.js';
+import metronome from './metronome.js';
+import chute from './chute.js';
+import miroir from './miroir.js';
+import eclair from './eclair.js';
 
 export const TESTS = [
   compter,
@@ -65,6 +70,11 @@ export const TESTS = [
   foule,
   centre,
   luminosite,
+  carte,
+  metronome,
+  chute,
+  miroir,
+  eclair,
 ];
 
 export const REG = Object.fromEntries(TESTS.map((t) => [t.id, t]));

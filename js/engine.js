@@ -335,12 +335,13 @@ function animateRing(v, score) {
   requestAnimationFrame(step);
 }
 
-export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, nextLabel = 'Test suivant' } = {}) {
+export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, label, nextLabel = 'Test suivant' } = {}) {
   const rng = makeRng(item.seed);
   const truth = test.generate(rng, item.level);
   const ctx = makeCtx(stage, rng, item.level, signal);
   try {
-    stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : 'Entraînement';
+    if (label) stage.count.innerHTML = label;
+    else stage.count.textContent = total > 1 ? `Test ${index + 1} sur ${total}` : 'Entraînement';
     stage.family.innerHTML = chip(test.family);
     stage.name.textContent = test.name;
     stage.brief.textContent = typeof test.brief === 'function' ? test.brief(truth) : test.brief;

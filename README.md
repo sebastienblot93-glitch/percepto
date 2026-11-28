@@ -35,23 +35,36 @@ js/board.js         plateau canvas en coordonnées 0 à 1000 et outils de dessin
 js/tests/           un fichier par test + index.js (le catalogue)
 ```
 
-## Les 32 tests
+## Les 37 tests
 
 | Famille | Tests |
 | --- | --- |
 | Ensemble | Compter, Proportion, Orientation moyenne, Battements |
-| Espace et vision | Angle, Périphérie, La couleur, Le compas, Même surface, Le point d’équilibre |
+| Espace et vision | Angle, Périphérie, La couleur, Le compas, Même surface, Le point d’équilibre, Le miroir, Lecture éclair |
 | Temps | Tempo, Rythme vu, Durée remplie, Vitesse, Chrono caché |
-| Physique intuitive | Collision, Remplissage, La lampe, L’ananas, Le billard |
-| Son | Intervalle |
+| Physique intuitive | Collision, Remplissage, La lampe, L’ananas, Le billard, La chute |
+| Son | Intervalle, Le métronome |
 | Illusion | Cadre penché, Les rails, Le trait caché, Luminosité |
 | Attention | Le changement, La foule |
 | Réflexes | Réflexe, Le funambule |
 | Mémoire | Les étoiles |
 | Clavier | Au clavier (recopier une phrase) |
-| Géographie | Habitants (les 42 communes de plus de 100 000 habitants, chiffres Insee 2023) |
+| Géographie | Où est-ce ? (carte de France), Habitants (les 42 communes de plus de 100 000 habitants, chiffres Insee 2023) |
 
-Chaque jour, 10 tests sont tirés parmi les 32, du plus facile au plus difficile.
+Chaque jour, 10 tests sont tirés parmi ceux listés dans `js/config.js`, du plus facile au plus difficile.
+
+## Choisir les jeux du défi du jour
+
+Ouvre `js/config.js` : la liste `DAILY` contient les jeux qui peuvent tomber dans le défi quotidien.
+Pour retirer un jeu du défi, ajoute `//` au début de sa ligne. Il reste jouable en Illimité, en Survie et en Entraînement.
+Le même fichier règle le mode Survie (nombre de vies, score minimum).
+
+## Modes de jeu
+
+- **Défi du jour** : 10 jeux, les mêmes pour tout le monde.
+- **Illimité** : 10 jeux tirés au hasard, autant de séries que tu veux.
+- **Survie** : des jeux à la suite, de plus en plus durs ; un score sous 50 coûte une vie, 3 vies au départ.
+- **Entraînement** : un jeu au choix, au niveau de ton choix.
 
 ## Ajouter un test
 

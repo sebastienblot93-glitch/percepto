@@ -14,6 +14,7 @@ function load() {
   cache.days ??= {};
   cache.history ??= [];
   cache.unlimited ??= { games: 0, best: 0 };
+  cache.survie ??= { games: 0, best: 0 };
   return cache;
 }
 
@@ -49,6 +50,15 @@ export function recordUnlimited(total) {
   save();
 }
 
+export function recordSurvie(count) {
+  const s = load().survie;
+  s.games += 1;
+  const record = count > s.best;
+  s.best = Math.max(s.best, count);
+  save();
+  return record;
+}
+
 export function stats(today) {
   const s = load();
   const done = Object.values(s.days).filter((d) => d.done);
@@ -67,6 +77,7 @@ export function stats(today) {
     best: games ? Math.max(...totals) : 0,
     avg: games ? Math.round(totals.reduce((a, b) => a + b, 0) / games) : 0,
     unlimited: s.unlimited,
+    survie: s.survie,
   };
 }
 
