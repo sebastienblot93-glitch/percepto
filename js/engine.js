@@ -498,11 +498,12 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     animateRing(v, score);
     scrollToEl(v);
 
-    const result = { testId: test.id, level: item.level, signed, mag, norm: signed / test.tolerance, score, gap };
+    const result = { testId: test.id, level: item.level, signed, mag, norm: signed / test.tolerance, score, gap, detail, answer };
     // Enregistré tout de suite : quitter sur l'écran de verdict ne fait pas perdre le résultat.
     onResult?.(result);
     // Contenu ajouté sous le verdict (réponses des autres joueurs…).
-    extra?.(stage.controls, result, test);
+    // S'il renvoie une promesse (duel : attendre l'adversaire), le bouton suivant attend aussi.
+    await race(ctx, extra?.(stage.controls, result, test, { truth, answer, stage }));
     await ctx.waitButton(nextLabel);
     return result;
   } finally {

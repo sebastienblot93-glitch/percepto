@@ -14,10 +14,11 @@ const BASE = (() => {
 
 export const online = () => Boolean(BASE);
 
-async function call(path, { body, timeout = 70000 } = {}) {
+async function call(path, { body, timeout = 70000, signal } = {}) {
   if (!BASE) throw new Error('Pas de serveur');
   const ctl = new AbortController();
   const id = setTimeout(() => ctl.abort(), timeout);
+  signal?.addEventListener('abort', () => ctl.abort(), { once: true });
   try {
     const r = await fetch(BASE + path, {
       method: body ? 'POST' : 'GET',
@@ -26,7 +27,7 @@ async function call(path, { body, timeout = 70000 } = {}) {
       signal: ctl.signal,
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || `Erreur ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error(data.error || `Erreur ${r.status}`), { status: r.status });
     return data;
   } finally {
     clearTimeout(id);
@@ -44,3 +45,13 @@ export const getCrowd = (date, i) => call(`/api/foule?date=${date}&i=${i}&pid=${
 export const sendGame = (date, total, pseudo) => call('/api/partie', { body: { date, pid: pid(), total, pseudo } });
 export const getRanking = (date) => call(`/api/classement?date=${date}&pid=${pid()}`);
 export const savePseudo = (pseudo) => call('/api/pseudo', { body: { pid: pid(), pseudo } });
+
+// Duel en direct (salle avec un code).
+export const createRoom = (nom) => call('/api/salle', { body: { pid: pid(), nom } });
+export const joinRoom = (code, nom) => call('/api/salle/rejoindre', { body: { code, pid: pid(), nom } });
+export const pollRoom = (code, v, signal) => call(`/api/salle?code=${encodeURIComponent(code)}&pid=${pid()}&v=${v}`, { timeout: 40000, signal });
+export const duelAnswer = (code, manche, i, res) =>
+  call('/api/salle/reponse', {
+    body: { code, pid: pid(), manche, i, testId: res.testId, score: res.score, answer: res.answer, gap: res.gap, detail: res.detail },
+  });
+export const rematch = (code) => call('/api/salle/revanche', { body: { code, pid: pid() } });

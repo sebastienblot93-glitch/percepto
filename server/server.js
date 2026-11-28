@@ -6,7 +6,7 @@
 //   ALLOWED_ORIGIN  (facultatif, ex. https://percepto.onrender.com ; « * » par défaut)
 //   PORT            (fourni par Render)
 import http from 'node:http';
-import { daySet } from '../js/sets.js';
+import { daySet, seedSet } from '../js/sets.js';
 
 const UP_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 const UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
@@ -143,6 +143,153 @@ const routes = {
   },
 };
 
+/* ---------- Duels (salles en mémoire) ---------- */
+// Une salle vit au plus 3 heures. Elle n'est pas stockée dans Upstash :
+// un redémarrage du serveur (mise à jour) interrompt les duels en cours.
+
+const rooms = new Map();
+const ROOM_TTL = 3 * 3600_000;
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const ROUND = 10;
+
+const newCode = () => {
+  for (;;) {
+    let c = '';
+    for (let k = 0; k < 4; k++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+    if (!rooms.has(c)) return c;
+  }
+};
+const newSeed = () => `duel:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+
+function getRoom(code, pid) {
+  const room = rooms.get(String(code || '').toUpperCase());
+  if (!room) throw Object.assign(new Error('Salle introuvable : vérifie le code, ou elle a expiré.'), { status: 404 });
+  if (pid !== undefined) {
+    const me = room.players.find((p) => p.pid === pid);
+    if (!me) throw Object.assign(new Error('Tu ne fais pas partie de cette salle.'), { status: 403 });
+    me.seen = Date.now();
+  }
+  return room;
+}
+
+// Ce qu'un joueur voit : la réponse de l'adversaire seulement pour les jeux qu'il a lui-même terminés.
+function view(room, pid) {
+  const me = room.players.find((p) => p.pid === pid);
+  const adv = room.players.find((p) => p.pid !== pid);
+  const mine = room.answers[pid] || {};
+  const theirs = adv ? room.answers[adv.pid] || {} : {};
+  const reponses = {};
+  for (const i of Object.keys(mine)) reponses[i] = { moi: mine[i], adv: theirs[i] ?? null };
+  const now = Date.now();
+  return {
+    code: room.code,
+    seed: room.seed,
+    manche: room.round,
+    v: room.v,
+    moi: me ? { nom: me.nom, faits: Object.keys(mine).length, hote: room.players[0] === me } : null,
+    adv: adv ? { nom: adv.nom, faits: Object.keys(theirs).length, absent: now - adv.seen > 45_000 } : null,
+    reponses,
+    revanche: room.rematch && room.rematch !== pid ? true : false,
+  };
+}
+
+function touch(room) {
+  room.v++;
+  room.updated = Date.now();
+  const ws = room.waiters;
+  room.waiters = [];
+  for (const w of ws) {
+    clearTimeout(w.timer);
+    send(w.res, 200, view(room, w.pid));
+  }
+}
+
+setInterval(() => {
+  const now = Date.now();
+  for (const [code, room] of rooms) if (now - room.updated > ROOM_TTL) rooms.delete(code);
+}, 10 * 60_000).unref();
+
+const roomName = (n) => cleanName(n) || 'Anonyme';
+
+Object.assign(routes, {
+  'POST /api/salle': async (b) => {
+    if (!PID_RE.test(b.pid || '')) throw bad('Identifiant invalide');
+    if (rooms.size > 2000) throw Object.assign(new Error('Trop de salles ouvertes, réessaie plus tard'), { status: 503 });
+    const code = newCode();
+    const room = { code, seed: newSeed(), round: 1, v: 1, players: [{ pid: b.pid, nom: roomName(b.nom), seen: Date.now() }], answers: {}, waiters: [], updated: Date.now(), rematch: null };
+    rooms.set(code, room);
+    return view(room, b.pid);
+  },
+
+  'POST /api/salle/rejoindre': async (b) => {
+    if (!PID_RE.test(b.pid || '')) throw bad('Identifiant invalide');
+    const room = getRoom(b.code);
+    if (!room.players.some((p) => p.pid === b.pid)) {
+      if (room.players.length >= 2) throw Object.assign(new Error('Cette salle est déjà complète.'), { status: 409 });
+      room.players.push({ pid: b.pid, nom: roomName(b.nom), seen: Date.now() });
+      touch(room);
+    }
+    return view(room, b.pid);
+  },
+
+  // Attente longue : répond dès que la salle change (ou au bout de 25 s).
+  'GET /api/salle': async (_, q, res) => {
+    const pid = q.get('pid');
+    const room = getRoom(q.get('code'), pid);
+    const v = Number(q.get('v')) || 0;
+    if (room.v !== v) return view(room, pid);
+    return new Promise(() => {
+      const w = { pid, res, timer: null };
+      w.timer = setTimeout(() => {
+        room.waiters = room.waiters.filter((x) => x !== w);
+        send(res, 200, view(room, pid));
+      }, 25_000);
+      res.on('close', () => {
+        clearTimeout(w.timer);
+        room.waiters = room.waiters.filter((x) => x !== w);
+      });
+      room.waiters.push(w);
+    });
+  },
+
+  'POST /api/salle/reponse': async (b) => {
+    const room = getRoom(b.code, b.pid);
+    const i = b.i;
+    const score = Number(b.score);
+    if (room.players.length < 2) throw bad('Ton adversaire n’est pas encore arrivé');
+    if (!Number.isInteger(i) || i < 0 || i >= ROUND) throw bad('Numéro de jeu invalide');
+    if (b.manche !== room.round) throw bad('Cette manche est terminée');
+    if (seedSet(room.seed)[i]?.testId !== b.testId) throw bad('Ce jeu ne fait pas partie du duel');
+    if (!Number.isInteger(score) || score < 0 || score > 100) throw bad('Score invalide');
+    const mine = (room.answers[b.pid] ||= {});
+    if (!mine[i]) {
+      mine[i] = {
+        score,
+        answer: b.answer ?? null,
+        gap: String(b.gap || '').slice(0, 160),
+        detail: String(b.detail || '').slice(0, 240),
+      };
+      touch(room);
+    }
+    return view(room, b.pid);
+  },
+
+  // Revanche : il faut que les deux joueurs l'acceptent.
+  'POST /api/salle/revanche': async (b) => {
+    const room = getRoom(b.code, b.pid);
+    const done = room.players.length === 2 && room.players.every((p) => Object.keys(room.answers[p.pid] || {}).length === ROUND);
+    if (!done) throw bad('La manche n’est pas terminée');
+    if (room.rematch && room.rematch !== b.pid) {
+      room.round++;
+      room.seed = newSeed();
+      room.answers = {};
+      room.rematch = null;
+    } else room.rematch = b.pid;
+    touch(room);
+    return view(room, b.pid);
+  },
+});
+
 /* ---------- HTTP ---------- */
 
 // Limite simple : 120 requêtes par minute et par adresse.
@@ -179,7 +326,7 @@ function readBody(req) {
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 4096) {
+      if (size > 16384) {
         reject(Object.assign(new Error('Requête trop grosse'), { status: 413 }));
         req.destroy();
       } else chunks.push(c);
@@ -206,7 +353,8 @@ const server = http.createServer(async (req, res) => {
   if (limited(ip)) return send(res, 429, { error: 'Trop de requêtes, réessaie dans une minute' });
   try {
     const body = req.method === 'POST' ? await readBody(req) : {};
-    send(res, 200, await handler(body, url.searchParams));
+    const out = await handler(body, url.searchParams, res);
+    if (!res.headersSent) send(res, 200, out);
   } catch (e) {
     if (!e.status || e.status >= 500) console.error(e);
     send(res, e.status || 500, { error: e.status && e.status < 500 ? e.message : 'Erreur du serveur' });

@@ -125,8 +125,23 @@ export function caliper(g, x1, y1, x2, y2, label, offset = 0) {
   }
 }
 
+// Dessin de la réponse d'un autre joueur (duel) : autre couleur, autre nom dans la légende.
+let otherName = null;
+export function drawAs(name, color, fn) {
+  const keep = C.toi;
+  C.toi = color;
+  otherName = name;
+  try {
+    fn();
+  } finally {
+    C.toi = keep;
+    otherName = null;
+  }
+}
+
 export function legend(g, items = [['Toi', C.toi], ['Vérité', C.verite]]) {
   let x = 40;
+  if (otherName) items = items.map(([label, color]) => [color === C.toi ? otherName : label, color]);
   for (const [label, color] of items) {
     circle(g, x, 960, 11, color);
     text(g, label, x + 22, 961, { size: 26, color: C.trait, align: 'left', weight: 400 });

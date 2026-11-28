@@ -5,6 +5,7 @@ import { daySet, seedSet, isIllusionDay } from './sets.js';
 import * as api from './api.js';
 import { crowdBox, crowdFail, renderCrowd } from './crowd.js';
 import { encodeDefi, decodeDefi, defiLink } from './defi.js';
+import { drawAs } from './board.js';
 import * as store from './storage.js';
 import { summarize, title } from './score.js';
 import { chime, fanfare, effectsOn, setEffects } from './audio.js';
@@ -42,7 +43,9 @@ function setNav(hash) {
     ? 'illimite'
     : hash.startsWith('#/survie')
       ? 'survie'
-    : hash.startsWith('#/entrainement') || hash.startsWith('#/seuil')
+    : hash.startsWith('#/duel')
+      ? 'duel'
+      : hash.startsWith('#/entrainement') || hash.startsWith('#/seuil')
       ? 'entrainement'
       : hash.startsWith('#/archive')
         ? 'archive'
@@ -86,6 +89,8 @@ function route() {
     return classement(keyFromNumber(n));
   }
   if ((m = h.match(/^#\/defi\/([A-Za-z0-9_-]+)$/))) return defiPage(m[1], signal);
+  if (h === '#/duel') return duelHome(signal);
+  if ((m = h.match(/^#\/duel\/([A-Za-z0-9]{4})$/))) return duelHome(signal, m[1].toUpperCase());
   location.hash = '#/';
 }
 
@@ -152,11 +157,11 @@ function home() {
     <section class="measures">
       <h2>Comment ça marche</h2>
       <ol class="steps">
-        <li><strong>Regarde, écoute.</strong> Chaque test montre quelque chose un instant : des points, un rythme, un mouvement.</li>
-        <li><strong>Réponds au jugé.</strong> Pas de règle ni de chronomètre : seulement tes sens.</li>
-        <li><strong>Découvre l’écart.</strong> La bonne réponse apparaît à côté de la tienne, avec une note sur 100.</li>
+        <li><strong>Lis la consigne, puis touche l’écran.</strong> Chaque jeu explique son but en une phrase et démarre quand tu es prêt.</li>
+        <li><strong>Fie-toi à ton œil.</strong> Estimer un nuage de points, arrêter un verre à moitié plein, deviner où retombe une balle : tout se fait au jugé, sans rien mesurer.</li>
+        <li><strong>Découvre l’écart.</strong> La bonne réponse s’affiche à côté de la tienne, avec une note sur 100. Dans le défi du jour, tu vois aussi où ont répondu les autres joueurs.</li>
       </ol>
-      <p class="measures-note">Au fil des jours, ton profil révèle le sens de tes erreurs : trop tôt ou trop tard, trop ou trop peu.</p>
+      <p class="measures-note">Dix jeux par jour, les mêmes pour tout le monde, et des illusions d’optique chaque dimanche. Tu peux aussi affronter un ami en duel, t’entraîner, ou mesurer ta limite en mode Seuil.</p>
     </section>`;
 }
 
@@ -507,7 +512,7 @@ function defiPage(code, signal) {
 /* ---------- Classement ---------- */
 
 function rankingHtml(data, key) {
-  const pct = data.me ? `<p class="rank-me">Tu fais mieux que <strong>${data.me.mieuxQue} %</strong> des ${plural(data.n, 'joueur')} (${data.me.rang}${data.me.rang === 1 ? 're' : 'e'} place, ${data.me.total} points).</p>` : '';
+  const pct = data.me && data.n === 1 ? '<p class="rank-me">Tu es le premier à terminer ce défi : <strong>1re place</strong> pour l’instant !</p>' : data.me ? `<p class="rank-me">Tu fais mieux que <strong>${data.me.mieuxQue} %</strong> des ${plural(data.n, 'joueur')} (${data.me.rang}${data.me.rang === 1 ? 're' : 'e'} place, ${data.me.total} points).</p>` : '';
   const list = data.top.length
     ? `<ol class="rank-top">${data.top
         .map((r) => `<li class="${r.moi ? 'me' : ''}"><span class="r-pos">${r.rang}</span><span class="r-name">${esc(r.nom)}${r.moi ? ' <em>(toi)</em>' : ''}</span><span class="r-total">${r.total}</span></li>`)
@@ -651,6 +656,309 @@ function practiceTest(id, signal) {
     }),
   );
   start();
+}
+
+/* ---------- Duel en direct ---------- */
+
+const ADV_COLOR = '#FF8FB1';
+const duelLink = (code) => `${location.origin}${location.pathname}#/duel/${code}`;
+
+function duelHome(signal, code = '') {
+  if (!api.online()) {
+    app.innerHTML = '<section class="page"><h1>Duel</h1><p class="lede">Le duel a besoin du serveur, qui n’est pas activé sur ce site.</p></section>';
+    return;
+  }
+  app.innerHTML = `
+    <section class="page duel-home">
+      <h1>Duel</h1>
+      <p class="lede">Joue les mêmes 10 jeux qu’un ami, en même temps. Après chaque jeu, tu vois ta réponse et la sienne, puis vous passez au suivant ensemble.</p>
+      <label class="duel-label" for="duel-nom">Ton nom pour ce duel</label>
+      <input class="duel-input" id="duel-nom" maxlength="20" autocomplete="nickname" placeholder="2 à 20 caractères" value="${esc(store.pseudo())}">
+      <div class="duel-choices">
+        <section class="duel-card">
+          <h2>Créer une salle</h2>
+          <p>Tu reçois un code à donner à ton adversaire.</p>
+          <button class="btn btn-primary" type="button" id="duel-create">Créer une salle</button>
+        </section>
+        <section class="duel-card">
+          <h2>Rejoindre une salle</h2>
+          <p>Entre le code que ton adversaire t’a donné.</p>
+          <form id="duel-join" class="duel-join">
+            <input class="duel-input duel-code" id="duel-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="${esc(code)}" aria-label="Code de la salle">
+            <button class="btn ${code ? 'btn-primary' : ''}" type="submit">Rejoindre</button>
+          </form>
+        </section>
+      </div>
+      <p class="duel-status" aria-live="polite"></p>
+    </section>`;
+  const st = app.querySelector('.duel-status');
+  const nameOk = () => {
+    const n = document.getElementById('duel-nom').value.normalize('NFC').replace(/\s+/g, ' ').trim();
+    if (n && (n.length < 2 || !/^[\p{L}\p{N} _.'’-]+$/u.test(n))) {
+      st.textContent = 'Ton nom : 2 à 20 lettres, chiffres ou espaces (ou laisse vide).';
+      return null;
+    }
+    if (n) store.setPseudo(n);
+    return n || 'Anonyme';
+  };
+  const busy = (on) => app.querySelectorAll('.duel-home button').forEach((b) => (b.disabled = on));
+  document.getElementById('duel-create').onclick = async () => {
+    const nom = nameOk();
+    if (!nom) return;
+    busy(true);
+    st.textContent = 'Création de la salle… (si le serveur dormait, cela peut prendre une minute)';
+    try {
+      duelLobby(await api.createRoom(nom), signal);
+    } catch (e) {
+      busy(false);
+      st.textContent = e.message || 'Création impossible, réessaie.';
+    }
+  };
+  document.getElementById('duel-join').onsubmit = async (e) => {
+    e.preventDefault();
+    const nom = nameOk();
+    if (!nom) return;
+    const c = document.getElementById('duel-code').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(c)) return (st.textContent = 'Le code fait 4 caractères.');
+    busy(true);
+    st.textContent = 'Connexion à la salle…';
+    try {
+      duelLobby(await api.joinRoom(c, nom), signal);
+    } catch (err) {
+      busy(false);
+      st.textContent = err.message || 'Impossible de rejoindre cette salle.';
+    }
+  };
+  if (code) document.querySelector('#duel-join .btn').focus();
+}
+
+// Suit la salle en continu (attente longue) ; renvoie de quoi lire et attendre son état.
+function watchRoom(first, signal) {
+  let view = first;
+  const subs = new Set();
+  let error = null;
+  (async () => {
+    while (!signal.aborted) {
+      try {
+        const v = await api.pollRoom(view.code, view.v, signal);
+        error = null;
+        view = v;
+      } catch (e) {
+        if (signal.aborted) return;
+        error = e;
+        if (e.status === 404 || e.status === 403) {
+          subs.forEach((f) => f(view, error));
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+      subs.forEach((f) => f(view, error));
+    }
+  })();
+  return {
+    get view() {
+      return view;
+    },
+    set(v) {
+      if (v.v >= view.v) view = v;
+      subs.forEach((f) => f(view, null));
+    },
+    on(f) {
+      subs.add(f);
+      // appel différé : l'abonné peut se désabonner dès le premier appel
+      queueMicrotask(() => subs.has(f) && f(view, error));
+      return () => subs.delete(f);
+    },
+  };
+}
+
+function duelLobby(first, signal) {
+  const room = watchRoom(first, signal);
+  const link = duelLink(first.code);
+  app.innerHTML = `
+    <section class="page duel-lobby">
+      <p class="today-label">Duel</p>
+      <h1>Ta salle est prête</h1>
+      <p class="duel-code-big" aria-label="Code de la salle">${esc(first.code)}</p>
+      <p class="lede">Donne ce code à ton adversaire (menu Duel, puis Rejoindre), ou envoie-lui directement le lien.</p>
+      <div class="share-row"><button class="btn btn-primary" type="button" id="invite">Envoyer le lien</button><span class="share-status" aria-live="polite"></span></div>
+      <p class="duel-wait" aria-live="polite">En attente de ton adversaire…</p>
+    </section>`;
+  if (first.adv) app.querySelector('.duel-lobby h1').textContent = `Salle ${first.code}`;
+  document.getElementById('invite').onclick = async () => {
+    const how = await share(`Duel Percepto : rejoins-moi avec le code ${first.code}\n${link}`);
+    app.querySelector('.share-status').textContent = how === 'partagé' ? 'Envoyé.' : how === 'copié' ? 'Lien copié.' : '';
+  };
+  let started = false;
+  const off = room.on((v, err) => {
+    if (started) return;
+    const w = app.querySelector('.duel-wait');
+    if (err && (err.status === 404 || err.status === 403)) {
+      if (w) w.textContent = err.message;
+      return;
+    }
+    if (v.adv && w) {
+      started = true;
+      off();
+      w.innerHTML = `<strong>${esc(v.adv.nom)}</strong> est là ! Le duel commence…`;
+      chime(1);
+      setTimeout(() => !signal.aborted && duelPlay(room, signal), 1800);
+    }
+  });
+}
+
+function duelPanel(room, parent, i, res, test, truth, answer, stage) {
+  const box = document.createElement('section');
+  box.className = 'duel-panel';
+  parent.append(box);
+  const advName = () => room.view.adv?.nom || 'Ton adversaire';
+  const paint = (which, theirs) => {
+    const ctx = { g: stage.board.g, board: stage.board };
+    stage.board.clear();
+    if (which === 'adv') drawAs(advName(), ADV_COLOR, () => test.reveal(ctx, truth, theirs.answer));
+    else test.reveal(ctx, truth, answer);
+  };
+  return new Promise((resolve) => {
+    const off = room.on((v) => {
+      const theirs = v.reponses?.[i]?.adv;
+      if (!theirs) {
+        const faits = v.adv?.faits ?? 0;
+        box.innerHTML = v.adv?.absent
+          ? `<p class="duel-wait">${esc(advName())} ne répond plus depuis un moment.</p><a class="btn" href="#/duel">Quitter le duel</a>`
+          : `<p class="duel-wait">En attente de <strong>${esc(advName())}</strong>… <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+             <p class="duel-sub">${faits > i ? 'Sa réponse arrive.' : `${esc(advName())} en est au jeu ${Math.min(faits + 1, 10)} sur 10.`}</p>`;
+        return;
+      }
+      off();
+      const me = res.score;
+      const them = theirs.score;
+      const verdict = me > them ? 'Tu gagnes ce jeu !' : me < them ? `${esc(advName())} gagne ce jeu.` : 'Égalité sur ce jeu.';
+      box.innerHTML = `
+        <p class="duel-verdict ${me > them ? 'win' : me < them ? 'lose' : ''}">${verdict}</p>
+        <div class="duel-scores">
+          <div class="ds ds-me"><span class="ds-who">Toi</span><span class="ds-n">${me}</span><span class="ds-gap">${esc(res.gap)}</span></div>
+          <div class="ds ds-adv"><span class="ds-who">${esc(advName())}</span><span class="ds-n">${them}</span><span class="ds-gap">${esc(theirs.gap)}</span></div>
+        </div>
+        <div class="duel-toggle" role="group" aria-label="Réponse affichée sur le plateau">
+          <button type="button" data-w="me" aria-pressed="false">Ma réponse</button>
+          <button type="button" data-w="adv" aria-pressed="true">Réponse de ${esc(advName())}</button>
+        </div>`;
+      const btns = [...box.querySelectorAll('.duel-toggle button')];
+      const show = (w) => {
+        btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
+        paint(w, theirs);
+      };
+      btns.forEach((b) => (b.onclick = () => show(b.dataset.w)));
+      // La réponse de l'adversaire s'affiche d'elle-même : la tienne était déjà là.
+      show('adv');
+      if (me > them) chime(me);
+      resolve();
+    });
+  });
+}
+
+async function duelPlay(room, signal) {
+  const first = room.view;
+  const set = seedSet(first.seed);
+  const manche = first.manche;
+  const stage = buildStage(app, { total: set.length });
+  const results = [];
+  try {
+    for (let i = 0; i < set.length; i++) {
+      const test = REG[set[i].testId];
+      setProgress(stage, results, i);
+      await playTest(stage, test, set[i], {
+        index: i,
+        total: set.length,
+        signal,
+        label: `Duel contre ${esc(room.view.adv?.nom || 'ton adversaire')}, jeu ${i + 1} sur ${set.length}`,
+        onResult: (res) => {
+          results.push(res);
+          store.pushHistory(historyEntry(res, 'duel'));
+          const send = (tries) =>
+            api
+              .duelAnswer(first.code, manche, i, res)
+              .then((v) => room.set(v))
+              .catch(() => tries > 0 && !signal.aborted && setTimeout(() => send(tries - 1), 2000));
+          send(5);
+        },
+        extra: (parent, res, test, { truth, answer, stage: st }) => duelPanel(room, parent, i, res, test, truth, answer, st),
+        nextLabel: i === set.length - 1 ? 'Voir le résultat du duel' : 'Jeu suivant',
+      });
+    }
+    duelResults(room, set, results, signal);
+  } catch (e) {
+    if (!isAbort(e)) throw e;
+  }
+}
+
+function duelResults(room, set, mine, signal) {
+  const v = room.view;
+  const adv = v.adv?.nom || 'Ton adversaire';
+  const theirs = set.map((_, i) => v.reponses?.[i]?.adv?.score ?? 0);
+  const me = mine.reduce((a, r) => a + r.score, 0);
+  const them = theirs.reduce((a, x) => a + x, 0);
+  const wins = mine.filter((r, i) => r.score > theirs[i]).length;
+  const losses = mine.filter((r, i) => r.score < theirs[i]).length;
+  const title = me > them ? 'Victoire !' : me < them ? 'Défaite' : 'Égalité parfaite';
+  window.scrollTo(0, 0);
+  app.innerHTML = `
+    <section class="results fresh">
+      <div class="results-card">
+        <p class="results-label">Duel contre ${esc(adv)}, manche ${v.manche}</p>
+        <p class="duel-final"><span class="big" id="total">${me}</span><span class="vs">contre</span><span class="big adv">${them}</span></p>
+        <p class="results-title">${title}</p>
+        <p class="duel-count">${wins} jeu${wins > 1 ? 'x' : ''} gagné${wins > 1 ? 's' : ''}, ${losses} perdu${losses > 1 ? 's' : ''}${10 - wins - losses ? `, ${10 - wins - losses} à égalité` : ''}.</p>
+      </div>
+      <section class="compare">
+        <ol class="cmp"><li class="cmp-row cmp-head"><span class="d-name">Jeu</span><span class="cmp-me">Toi</span><span class="cmp-them">${esc(adv)}</span></li>
+        ${mine
+          .map((r, i) => {
+            const cls = r.score > theirs[i] ? ' win' : r.score < theirs[i] ? ' lose' : ' tie';
+            return `<li class="cmp-row${cls}"><span class="d-name">${esc(REG[r.testId]?.name ?? '')}</span><span class="cmp-me">${r.score}</span><span class="cmp-them">${theirs[i]}</span></li>`;
+          })
+          .join('')}</ol>
+      </section>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="rematch">Revanche</button>
+        <a class="btn" href="#/duel">Quitter</a>
+      </div>
+      <p class="duel-status" aria-live="polite"></p>
+    </section>`;
+  if (me > them) {
+    fanfare();
+    confetti(document.getElementById('total'), 120);
+  } else chime(Math.round(me / 10));
+  const btn = document.getElementById('rematch');
+  const st = app.querySelector('.duel-status');
+  let asked = false;
+  let gone = false;
+  const off = room.on((nv) => {
+    if (gone) return;
+    if (nv.manche > v.manche) {
+      gone = true;
+      off();
+      st.textContent = 'Revanche ! Nouvelle manche…';
+      setTimeout(() => !signal.aborted && duelPlay(room, signal), 1200);
+      return;
+    }
+    if (nv.revanche && !asked) {
+      st.innerHTML = `<strong>${esc(adv)}</strong> propose une revanche.`;
+      btn.textContent = 'Accepter la revanche';
+    }
+  });
+  btn.onclick = async () => {
+    btn.disabled = true;
+    asked = true;
+    try {
+      const nv = await api.rematch(v.code);
+      room.set(nv);
+      if (nv.manche === v.manche) st.textContent = `En attente de ${adv} pour la revanche…`;
+    } catch (e) {
+      btn.disabled = false;
+      st.textContent = e.message || 'Revanche impossible.';
+    }
+  };
 }
 
 /* ---------- Mode Seuil ---------- */

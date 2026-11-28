@@ -74,6 +74,10 @@ Le même fichier règle le mode Survie (nombre de vies, score minimum) et l'adre
 - **Mode Seuil** (depuis Entraînement) : 8 essais sur un jeu ; la difficulté monte après une réussite (70 ou plus)
   et baisse après un échec (moins de 50). Résultat : un niveau sur 10 et une précision typique (écart médian).
 - **Dimanche des illusions** : le défi du dimanche n'utilise que des jeux à illusion.
+- **Duel** (avec serveur) : un joueur crée une salle et donne son code de 4 caractères (ou le lien) ;
+  les deux jouent les mêmes 10 jeux en même temps. Après chaque jeu, on voit sa réponse et celle de
+  l'adversaire sur le plateau, puis on passe au jeu suivant ensemble. Revanche possible à la fin.
+  Les salles vivent en mémoire du serveur (3 heures au plus) : une mise à jour du serveur coupe les duels en cours.
 - **Défi entre amis** : à la fin d'un défi ou d'une série, « Défier un ami » crée un lien qui rejoue
   exactement les mêmes plateaux, puis compare les scores jeu par jeu.
 - **Les autres joueurs** (avec serveur) : après chaque test du défi du jour, l'histogramme des réponses de tous
