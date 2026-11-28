@@ -37,7 +37,7 @@ export default {
   name: 'Chrono caché',
   family: 'Temps',
   tagline: 'Arrêter un chronomètre devenu invisible',
-  brief: (t) => `Le chronomètre démarre, puis se cache. Touche l’écran n’importe où quand il marque exactement ${t.target},00 s.`,
+  brief: (t) => `Le chrono se cache en route. Touche l’écran à ${t.target},00 s pile.`,
   tolerance: 7,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },

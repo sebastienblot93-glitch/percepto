@@ -40,7 +40,7 @@ export default {
   name: 'Les rails',
   family: 'Illusion',
   tagline: 'Égaliser deux barres malgré la perspective',
-  brief: 'Au niveau du point gris, trace une barre qui ait exactement la même longueur à l’écran que la barre blanche.',
+  brief: 'Au point gris, trace une barre aussi longue que la barre blanche.',
   tolerance: 7,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'à contre-courant de l’illusion', pos: 'dans le sens de l’illusion', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },

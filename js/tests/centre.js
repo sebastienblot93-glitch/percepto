@@ -30,7 +30,7 @@ export default {
   name: 'Le point d’équilibre',
   family: 'Espace',
   tagline: 'Trouver où une forme tiendrait en équilibre sur un doigt',
-  brief: 'Voici une plaque découpée dans un carton. Touche le point exact où elle tiendrait en équilibre sur la pointe d’un crayon (son centre de gravité).',
+  brief: 'Touche le point où cette plaque tiendrait en équilibre.',
   tolerance: 36,
   format: (v) => `${fmt(v)} px`,
   labels: null,

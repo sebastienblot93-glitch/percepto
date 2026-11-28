@@ -1,121 +1,82 @@
 import { C, circle, line, text, legend } from '../board.js';
-import { clamp, fmt } from './util.js';
+import { fmt } from './util.js';
 
-const X0 = 60;
-const X1 = 940;
-const G0 = 160; // départ chronométré
-const G1 = 840; // arrivée
-const Y = 520;
+// Piste du modèle (en haut) et piste de ta bille (en bas, plus courte et décalée).
+const A0 = 60;
+const A1 = 940;
+const B0 = 200;
+const B1 = 800;
+const YA = 360;
+const YB = 640;
 
-function track(g, labels = true) {
-  line(g, X0, Y, X1, Y, C.dim, 4);
-  for (const [x, lab] of [[G0, 'départ'], [G1, 'arrivée']]) {
-    line(g, x, Y - 90, x, Y + 90, C.trait, 3, [10, 10]);
-    if (labels) text(g, lab, x, Y - 120, { size: 26, color: C.trait, weight: 400 });
-  }
+// Curseur logarithmique : la même plage quelle que soit la vitesse à trouver.
+const V_MIN = 0.08;
+const V_MAX = 1.5;
+const speedOf = (s) => V_MIN * Math.pow(V_MAX / V_MIN, s / 1000);
+
+function lanes(g) {
+  line(g, A0, YA, A1, YA, C.dim, 4);
+  line(g, B0, YB, B1, YB, C.dim, 4);
+  text(g, 'Modèle', A0, YA - 70, { size: 28, color: C.verite, align: 'left' });
+  text(g, 'Ta bille', B0, YB - 70, { size: 28, color: C.toi, align: 'left' });
 }
+
+const loop = (start, len, v, ms, offset = 0) => start + ((((v * ms + offset) % len) + len) % len);
 
 export default {
   id: 'vitesse',
   name: 'Vitesse',
   family: 'Temps',
-  tagline: 'Reproduire la vitesse d’un curseur au doigt',
-  brief: 'Un curseur va traverser l’écran de gauche à droite. Ensuite, fais glisser ton curseur de gauche à droite à la même vitesse, du départ jusqu’à l’arrivée.',
-  tolerance: 20,
+  tagline: 'Régler une bille à la même vitesse qu’une autre',
+  brief: 'Règle ta bille pour qu’elle roule aussi vite que le modèle.',
+  tolerance: 12,
   format: (v) => `${fmt((Math.exp(Math.abs(v) / 100) - 1) * 100)} %`,
-  labels: { neg: 'trop lent', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
+  labels: { neg: 'trop lente', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
 
   generate(rng, L) {
-    const dur = rng.int(Math.round(800 + (1 - L) * 300), Math.round(2600 - L * 600));
-    return { dur, v: (G1 - G0) / dur };
+    // durée pour traverser la piste du haut
+    const dur = rng.int(Math.round(1000 + (1 - L) * 300), Math.round(2800 - L * 700));
+    return { v: (A1 - A0) / dur, offset: rng.float(0, B1 - B0) };
   },
 
-  async run(ctx, t) {
+  run(ctx, t) {
     const g = ctx.g;
-    ctx.board.clear();
-    track(g);
-    ctx.hint('Regarde la vitesse du curseur…');
-    await ctx.wait(800);
-    await new Promise((resolve) => {
-      ctx.animate((el) => {
-        const x = X0 + t.v * el;
-        ctx.board.clear();
-        track(g);
-        circle(g, Math.min(x, X1), Y, 26, C.blanc);
-        if (x >= X1) {
-          resolve();
-          return false;
-        }
-      });
-    });
-    await ctx.wait(500);
-
-    // À toi : un curseur qui suit le doigt, chronométré entre le départ et l'arrivée.
-    let x = X0;
-    let t0 = null;
-    let samples = [];
-    let dragging = false;
-    const draw = () => {
+    let u = null; // vitesse de ta bille : aucune tant que le curseur n'a pas été touché
+    let mine = 0; // distance parcourue par ta bille
+    let last = null;
+    ctx.hint('Fais glisser le curseur pour régler la vitesse de ta bille.');
+    const s = ctx.slider({ min: 0, max: 1000, label: 'Vitesse de ta bille', format: () => 'Vitesse de ta bille' });
+    const ends = document.createElement('div');
+    ends.className = 'slider-ends';
+    ends.innerHTML = '<span>plus lente</span><span>plus rapide</span>';
+    s.el.parentElement.append(ends);
+    const btn = ctx.button('Valider', { disabled: true });
+    s.onFirst(() => (btn.disabled = false));
+    ctx.on(s.el, 'input', () => (u = speedOf(s.value)));
+    ctx.animate((el, now) => {
+      const dt = last === null ? 0 : now - last;
+      last = now;
+      if (u !== null) mine += u * dt;
       ctx.board.clear();
-      track(g);
-      circle(g, x, Y, 26, dragging || t0 !== null ? C.toi : C.trait);
-    };
-    draw();
-    ctx.hint('Pose le doigt à gauche du départ, puis glisse jusqu’à l’arrivée à la même vitesse.');
-    return new Promise((resolve) => {
-      ctx.pointer({
-        down: (p) => {
-          if (p.x > G0 - 10) {
-            ctx.hint('Commence à gauche du trait « départ ».');
-            return;
-          }
-          dragging = true;
-          x = clamp(p.x, X0, X1);
-          t0 = null;
-          samples = [];
-          draw();
-        },
-        move: (p, active) => {
-          if (!active || !dragging) return;
-          const now = performance.now();
-          const nx = clamp(p.x, X0, X1);
-          if (t0 === null && nx >= G0) t0 = now; // franchissement du départ
-          x = nx;
-          if (t0 !== null) samples.push({ t: now - t0, x });
-          draw();
-          if (x >= G1 && t0 !== null) {
-            dragging = false;
-            const dur = now - t0;
-            resolve({ speed: (G1 - G0) / dur, dur, samples });
-          }
-        },
-        up: () => {
-          if (!dragging) return;
-          dragging = false;
-          x = X0;
-          t0 = null;
-          draw();
-          ctx.hint('Recommence : garde le doigt appuyé jusqu’à l’arrivée.');
-        },
-      });
+      lanes(g);
+      circle(g, loop(A0, A1 - A0, t.v, el), YA, 24, C.verite);
+      circle(g, loop(B0, B1 - B0, 1, mine, t.offset), YB, 24, u === null ? C.trait : C.toi);
     });
+    return ctx.clicked(btn).then(() => u);
   },
 
-  error: (a, t) => Math.log(a.speed / t.v) * 100,
-  describe: (t, a) => `Le curseur mettait ${fmt(t.dur / 1000, 2)} s pour aller du départ à l’arrivée, toi ${fmt(a.dur / 1000, 2)} s.`,
+  error: (a, t) => Math.log(a / t.v) * 100,
+  describe: (t, a) => `Ta bille allait à ${fmt((a / t.v) * 100)} % de la vitesse du modèle.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;
-    track(g, false);
-    text(g, 'Vitesse montrée', X0, 380, { size: 28, color: C.verite, align: 'left' });
-    text(g, 'Ta vitesse', X0, 680, { size: 28, color: C.toi, align: 'left' });
-    // un point toutes les 100 ms : plus ils sont espacés, plus c'est rapide
-    for (let ms = 0; G0 + t.v * ms <= G1; ms += 100) circle(g, G0 + t.v * ms, 440, 9, C.verite);
-    let k = 0;
-    for (let ms = 0; ms <= a.dur; ms += 100) {
-      while (k < a.samples.length - 1 && a.samples[k + 1].t < ms) k++;
-      circle(g, a.samples[k]?.x ?? G0, 600, 9, C.toi);
-    }
-    legend(g, [['Ta vitesse', C.toi], ['Vitesse montrée', C.verite]]);
+    // la distance parcourue en une seconde par chaque bille
+    const w = (v) => Math.min(v * 1000, 880);
+    text(g, 'Distance parcourue en 1 seconde', 500, 220, { size: 30, color: C.blanc });
+    text(g, 'Modèle', 60, 360, { size: 28, color: C.verite, align: 'left' });
+    line(g, 60, 420, 60 + w(t.v), 420, C.verite, 22);
+    text(g, 'Ta bille', 60, 560, { size: 28, color: C.toi, align: 'left' });
+    line(g, 60, 620, 60 + w(a), 620, C.toi, 22);
+    legend(g, [['Ta bille', C.toi], ['Modèle', C.verite]]);
   },
 };

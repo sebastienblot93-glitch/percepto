@@ -33,7 +33,7 @@ export default {
   name: 'Même surface',
   family: 'Espace',
   tagline: 'Tracer un cercle de même surface qu’une forme',
-  brief: 'À gauche, une forme blanche. À droite, trace un cercle (il part du point central) qui a exactement la même surface que la forme : touche le plateau pour fixer son bord.',
+  brief: 'Trace un cercle de même surface que la forme blanche.',
   tolerance: 16,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'cercle trop petit', pos: 'cercle trop grand', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },

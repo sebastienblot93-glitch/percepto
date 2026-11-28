@@ -35,15 +35,14 @@ js/board.js         plateau canvas en coordonnées 0 à 1000 et outils de dessin
 js/tests/           un fichier par test + index.js (le catalogue)
 ```
 
-## Les 37 tests
+## Les 34 tests
 
 | Famille | Tests |
 | --- | --- |
 | Ensemble | Compter, Proportion, Orientation moyenne, Battements |
-| Espace et vision | Angle, Périphérie, La couleur, Le compas, Même surface, Le point d’équilibre, Le miroir, Lecture éclair |
+| Espace et vision | Angle, La couleur, Le compas, Même surface, Le point d’équilibre, Le miroir, Lecture éclair |
 | Temps | Tempo, Rythme vu, Durée remplie, Vitesse, Chrono caché |
 | Physique intuitive | Collision, Remplissage, La lampe, L’ananas, Le billard, La chute |
-| Son | Intervalle, Le métronome |
 | Illusion | Cadre penché, Les rails, Le trait caché, Luminosité |
 | Attention | Le changement, La foule |
 | Réflexes | Réflexe, Le funambule |

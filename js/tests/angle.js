@@ -16,7 +16,7 @@ export default {
   name: 'Angle',
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
-  brief: (t) => `Pars du trait pointillé et tourne vers la gauche, dans le sens inverse des aiguilles d’une montre (la petite flèche) : trace un trait à ${t.target}° de lui.`,
+  brief: (t) => `Trace un trait à ${t.target}° du pointillé, en tournant vers la gauche (sens de la flèche).`,
   tolerance: 10,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },

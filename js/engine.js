@@ -23,7 +23,7 @@ export function buildStage(root, { total = 1 } = {}) {
         <h1 class="stage-name"></h1>
         <p class="stage-brief"></p>
       </div>
-      <div class="board-wrap"><canvas class="board" role="img" aria-label="Plateau de test"></canvas></div>
+      <div class="board-wrap"><canvas class="board" role="img" tabindex="0" aria-label="Plateau de test"></canvas></div>
       <p class="hint" aria-live="polite"></p>
       <div class="controls"></div>
     </section>`;
@@ -241,9 +241,85 @@ function makeCtx(stage, rng, level, signal) {
   return ctx;
 }
 
-function drawIdle(board) {
+// Coupe un texte en lignes qui tiennent dans la largeur donnée.
+function wrap(g, str, maxW) {
+  const lines = [];
+  let cur = '';
+  for (const w of str.split(' ')) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (g.measureText(next).width > maxW && cur) {
+      lines.push(cur);
+      cur = w;
+    } else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// Écran de consigne : le but du jeu, écrit sur le plateau, et l'invitation à toucher pour commencer.
+function drawBrief(board, brief, glow) {
+  const g = board.g;
   board.clear();
-  text(board.g, 'Appuie sur Go quand tu es prêt', 500, 500, { size: 34, color: C.dim, weight: 400 });
+  g.save();
+  let size = 56;
+  let lines;
+  do {
+    g.font = `600 ${size}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+    lines = wrap(g, brief, 840);
+    size -= 2;
+  } while (lines.length * size * 1.4 > 620 && size > 28);
+  const lh = (size + 2) * 1.4;
+  const top = 400 - ((lines.length - 1) * lh) / 2;
+  g.fillStyle = C.blanc;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, 500, top + i * lh));
+  // invitation à toucher l'écran
+  g.beginPath();
+  g.roundRect(150, 796, 700, 104, 52);
+  g.fillStyle = `rgba(88,198,230,${0.12 + 0.14 * glow})`;
+  g.fill();
+  g.strokeStyle = C.toi;
+  g.lineWidth = 4;
+  g.shadowColor = C.toi;
+  g.shadowBlur = 10 + 22 * glow;
+  g.stroke();
+  g.shadowBlur = 0;
+  g.beginPath();
+  g.moveTo(192, 828);
+  g.lineTo(192, 868);
+  g.lineTo(224, 848);
+  g.closePath();
+  g.fillStyle = C.toi;
+  g.fill();
+  g.restore();
+  text(g, 'Touche l’écran pour commencer', 540, 849, { size: 34, color: C.blanc });
+}
+
+// Attend un toucher sur le plateau (ou Entrée / Espace), en faisant doucement pulser l'invitation.
+function waitStart(ctx, brief) {
+  const still = reducedMotion();
+  ctx.stage.canvas.classList.add('await-start');
+  ctx.animate((el) => {
+    drawBrief(ctx.board, brief, still ? 0.6 : 0.5 + 0.5 * Math.sin(el / 380));
+    if (still) return false;
+  });
+  return ctx
+    .race(
+      new Promise((res) => {
+        ctx.on(ctx.stage.canvas, 'click', () => res());
+        ctx.on(window, 'keydown', (e) => {
+          if (e.key === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            res();
+          }
+        });
+      }),
+    )
+    .then(() => {
+      ctx.stage.canvas.classList.remove('await-start');
+      ctx.cleanup();
+    });
 }
 
 
@@ -350,8 +426,10 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     stage.head.classList.add('enter');
     ctx.clearControls();
     ctx.hint('');
-    drawIdle(stage.board);
-    await ctx.waitButton('Go', { cls: 'btn-go' });
+    const briefText = typeof test.brief === 'function' ? test.brief(truth) : test.brief;
+    stage.canvas.setAttribute('aria-label', `${test.name}. ${briefText} Touche le plateau ou appuie sur Entrée pour commencer.`);
+    await waitStart(ctx, briefText);
+    stage.canvas.setAttribute('aria-label', `Plateau du jeu ${test.name}`);
     onStart?.();
     ctx.clearControls();
 

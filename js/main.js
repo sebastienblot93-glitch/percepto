@@ -118,7 +118,7 @@ function home() {
     <section class="today" aria-label="Défi du jour">
       <p class="today-label">Défi n°${num}, ${formatDateFr(key)}</p>
       ${cta}
-      <p class="today-sound">Active le son : certains tests sont sonores.</p>
+      <p class="today-sound">Tous les jeux se jouent sans le son : il n’est qu’un plus.</p>
     </section>
     ${
       st.games

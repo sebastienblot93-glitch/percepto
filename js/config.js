@@ -9,14 +9,12 @@ export const DAILY = [
   'proportion', // Proportion
   'orientation', // Orientation moyenne
   'angle', // Angle
-  'peripherie', // Périphérie
   'tempo', // Tempo
   'rythme', // Rythme vu
   'duree', // Durée remplie
   'collision', // Collision
   'remplissage', // Remplissage
   'lampe', // La lampe
-  'notes', // Intervalle
   'cadre', // Cadre penché
   'rails', // Les rails
   'changement', // Le changement
@@ -38,7 +36,6 @@ export const DAILY = [
   'centre', // Le point d’équilibre
   'luminosite', // Luminosité
   'carte', // Où est-ce ?
-  'metronome', // Le métronome
   'chute', // La chute
   'miroir', // Le miroir
   'eclair', // Lecture éclair

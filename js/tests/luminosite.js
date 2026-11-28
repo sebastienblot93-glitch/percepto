@@ -32,7 +32,7 @@ export default {
   name: 'Luminosité',
   family: 'Illusion',
   tagline: 'Égaler la luminosité d’un gris posé sur un autre fond',
-  brief: 'À gauche, un carré gris sur un fond. À droite, règle la luminosité de ton carré avec le curseur pour qu’il soit exactement aussi clair que le modèle. Attention : les deux fonds sont différents, et ça trompe l’œil.',
+  brief: 'Règle ton gris pour qu’il soit aussi clair que le modèle. Les fonds trompent l’œil.',
   tolerance: 7,
   format: (v) => `${fmt(v, 1)} points de luminosité`,
   labels: { neg: 'trop sombre', pos: 'trop clair', personaNeg: 'Le Ténébreux', personaPos: 'Le Lumineux' },

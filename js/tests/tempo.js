@@ -7,7 +7,7 @@ export default {
   name: 'Tempo',
   family: 'Temps',
   tagline: 'Garder un rythme après que le son s’arrête',
-  brief: 'Quatre bips donnent le tempo. Continue ensuite seul : tape huit fois au même rythme.',
+  brief: 'Suis les quatre flashs, puis continue seul au même tempo : 8 touches.',
   tolerance: 45,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
@@ -58,7 +58,7 @@ export default {
     const m = mean(d) - t.ioi;
     return Math.sqrt(m * m + (0.5 * sd(d)) ** 2);
   },
-  describe: (t, a) => `Tempo des bips : ${t.ioi} ms. Le tien : ${fmt(mean(iois(a)))} ms en moyenne.`,
+  describe: (t, a) => `Tempo montré : un temps toutes les ${t.ioi} ms. Le tien : ${fmt(mean(iois(a)))} ms en moyenne.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

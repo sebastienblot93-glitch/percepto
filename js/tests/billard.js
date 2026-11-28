@@ -75,7 +75,7 @@ export default {
   name: 'Le billard',
   family: 'Physique intuitive',
   tagline: 'Viser une cible cachée en jouant les bandes',
-  brief: 'Un seul coup : touche le tapis pour choisir la direction, puis tire. La bille rebondit sur les bandes et le muret. Envoie-la dans le cercle jaune.',
+  brief: 'Vise et tire : envoie la bille dans le cercle jaune en jouant les bandes.',
   tolerance: 40,
   format: (v) => `${fmt(v)} px`,
   labels: null,

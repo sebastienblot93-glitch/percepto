@@ -7,7 +7,7 @@ export default {
   name: 'Durée remplie',
   family: 'Temps',
   tagline: 'Comparer un silence et une durée pleine de tics',
-  brief: 'Deux signaux encadrent un silence. Ensuite, maintiens l’appui exactement aussi longtemps.',
+  brief: 'Mémorise la pause entre deux flashs, puis maintiens l’appui aussi longtemps.',
   tolerance: 17,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: "L'Impatient", personaPos: 'Le Contemplatif' },
@@ -64,7 +64,7 @@ export default {
   },
 
   error: (a, t) => ((a - t.d) / t.d) * 100,
-  describe: (t, a) => `Le silence durait ${fmt(t.d / 1000, 2)} s, ton appui ${fmt(a / 1000, 2)} s.`,
+  describe: (t, a) => `La pause durait ${fmt(t.d / 1000, 2)} s, ton appui ${fmt(a / 1000, 2)} s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

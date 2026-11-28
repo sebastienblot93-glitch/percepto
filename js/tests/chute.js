@@ -10,7 +10,7 @@ export default {
   name: 'La chute',
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant où une balle qui accélère touche le sol',
-  brief: 'Une balle tombe et disparaît derrière un nuage. Elle accélère en tombant, comme une vraie balle. Touche l’écran n’importe où à l’instant exact où elle touche le sol.',
+  brief: 'La balle tombe derrière le nuage. Touche l’écran quand elle touche le sol.',
   tolerance: 140,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },

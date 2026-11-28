@@ -22,7 +22,7 @@ export default {
   name: 'La foule',
   family: 'Attention',
   tagline: 'Repérer le seul point plus lent que les autres',
-  brief: 'Des points se déplacent tous à la même vitesse, sauf un, nettement plus lent. Touche ce point le plus vite possible. Chaque erreur coûte 1,5 s.',
+  brief: 'Un seul point est plus lent que les autres. Touche-le vite.',
   tolerance: 7000,
   format: (v) => `${fmt(v / 1000, 1)} s`,
   labels: null,

@@ -16,7 +16,7 @@ export default {
   name: 'Rythme vu',
   family: 'Temps',
   tagline: 'Reproduire un rythme montré par une lumière, sans aucun son',
-  brief: 'Une lumière va clignoter selon un rythme, en silence. Reproduis ce rythme en tapant.',
+  brief: 'Mémorise le rythme de la lumière, puis reproduis-le en touchant l’écran.',
   tolerance: 85,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },

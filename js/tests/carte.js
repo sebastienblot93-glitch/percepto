@@ -70,7 +70,7 @@ export default {
   name: 'Où est-ce ?',
   family: 'Géographie',
   tagline: 'Placer une ville sur la carte de France',
-  brief: (t) => `Touche la carte à l’endroit exact où se trouve ${t.name}. Paris est indiqué pour t’aider à te repérer.`,
+  brief: (t) => `Touche l’emplacement de ${t.name} sur la carte.`,
   tolerance: 90,
   format: (v) => `${fmt(v)} km`,
   labels: null,

@@ -13,7 +13,7 @@ export default {
   name: 'Collision',
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant d’un choc caché',
-  brief: 'Deux disques foncent l’un vers l’autre puis passent sous un cache. Tape à l’instant exact où ils se touchent.',
+  brief: 'Touche l’écran quand les deux disques se percutent derrière le cache.',
   tolerance: 150,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },

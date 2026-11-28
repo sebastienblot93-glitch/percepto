@@ -100,8 +100,7 @@ export default {
   name: 'Au clavier',
   family: 'Clavier',
   tagline: 'Recopier une phrase vite et sans faute',
-  brief:
-    'Test au clavier : une phrase va s’afficher. Recopie-la le plus vite possible et sans faute. Le chrono démarre à la première touche, et le test s’arrête à la fin de la phrase (ou avec Entrée). Les accents ne comptent pas.',
+  brief: 'Au clavier : recopie la phrase vite et sans faute. Le chrono part à la première touche.',
   tolerance: 30,
   format: (v) => `${fmt(v)} points`,
   labels: null,

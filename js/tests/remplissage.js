@@ -25,7 +25,7 @@ export default {
   name: 'Remplissage',
   family: 'Physique intuitive',
   tagline: 'Juger le volume d’un verre de forme étrange',
-  brief: (t) => `Le verre va se remplir à débit constant. Arrête-le quand il contient ${t.label} de son volume.`,
+  brief: (t) => `Arrête le verre quand il contient ${t.label} de son volume.`,
   tolerance: 9,
   format: (v) => `${fmt(v)} % du volume`,
   labels: { neg: 'arrêté trop tôt', pos: 'arrêté trop tard', personaNeg: 'Le Prudent', personaPos: 'Le Gourmand' },

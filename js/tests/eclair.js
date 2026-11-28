@@ -23,7 +23,7 @@ export default {
   name: 'Lecture éclair',
   family: 'Vision',
   tagline: 'Lire un mot affiché une fraction de seconde',
-  brief: `Un mot va s’afficher en éclair, de plus en plus vite, puis être masqué. Choisis le bon mot parmi quatre mots qui se ressemblent. ${ROUNDS} mots en tout.`,
+  brief: `Un mot apparaît en éclair. Retrouve-le parmi quatre. ${ROUNDS} mots.`,
   tolerance: 1.54,
   format: (v) => `${fmt(v)} erreur${v > 1 ? 's' : ''}`,
   labels: null,

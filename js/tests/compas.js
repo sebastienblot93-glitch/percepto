@@ -6,7 +6,7 @@ export default {
   name: 'Le compas',
   family: 'Espace',
   tagline: 'Reporter une longueur dans une autre direction',
-  brief: 'Voici un segment blanc. Sur le trait pointillé qui part du point bleu, touche l’endroit où il faut s’arrêter pour obtenir exactement la même longueur que le segment blanc.',
+  brief: 'Sur le pointillé, trace un segment aussi long que le blanc.',
   tolerance: 8,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Prudent', personaPos: 'Le Généreux' },

@@ -293,7 +293,9 @@ main {
 }
 .chip svg { width: 16px; height: 16px; }
 .stage-name { font-size: 36px; margin: 4px 0 6px; }
-.stage-brief { margin: 0 0 16px; max-width: 52ch; min-height: 3.1em; }
+.stage-brief { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stage-name { margin-bottom: 14px; }
+.board.await-start { cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .stage-head.enter > * { animation: monte 0.45s var(--doux) both; }
   .stage-head.enter > :nth-child(2) { animation-delay: 0.04s; }
@@ -641,3 +643,5 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 @media (max-width: 480px) {
   .nav a { padding: 5px 6px; font-size: 13.5px; }
 }
+
+.slider-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--encre-2); }
