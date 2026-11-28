@@ -1,8 +1,8 @@
-// Score d'un test : courbe douce, sans chute brutale.
-// x = erreur / tolérance : 0 → 100, 0,5 → 93, 1 → 76, 2 → 45, 3 → 26, 5 → 11.
+// Score d'un test : exigeant près du but, sans zéro sec pour une grosse erreur.
+// x = erreur / tolérance : 0 → 100, 0,5 → 87, 1 → 63, 2 → 30, 3 → 16, 5 → 6.
 export function precisionScore(mag, tol) {
   const x = mag / tol;
-  return Math.round(100 / (1 + (x / 1.8) ** 2));
+  return Math.round(100 / (1 + (x / 1.3) ** 2));
 }
 
 export function title(total, max) {

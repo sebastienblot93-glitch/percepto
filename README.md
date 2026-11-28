@@ -57,7 +57,7 @@ Chaque jour, 10 tests sont tirés parmi les 15, du plus facile au plus difficile
 export default {
   id: 'montest', name: 'Mon test', family: 'Espace', tagline: 'Une ligne pour la liste',
   brief: 'Consigne affichée avant Go.',
-  tolerance: 10,                         // erreur qui donne 76/100
+  tolerance: 10,                         // erreur qui donne 63/100
   format: (v) => `${v} px`,              // unité affichée
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le …', personaPos: 'Le …' },
   generate(rng, level) { return { /* la vérité, tirée avec rng */ }; },
