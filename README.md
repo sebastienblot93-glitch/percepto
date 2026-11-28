@@ -35,21 +35,23 @@ js/board.js         plateau canvas en coordonnées 0 à 1000 et outils de dessin
 js/tests/           un fichier par test + index.js (le catalogue)
 ```
 
-## Les 23 tests
+## Les 32 tests
 
 | Famille | Tests |
 | --- | --- |
 | Ensemble | Compter, Proportion, Orientation moyenne, Battements |
-| Espace et vision | Angle, Périphérie, La couleur |
+| Espace et vision | Angle, Périphérie, La couleur, Le compas, Même surface, Le point d’équilibre |
 | Temps | Tempo, Rythme vu, Durée remplie, Vitesse, Chrono caché |
 | Physique intuitive | Collision, Remplissage, La lampe, L’ananas, Le billard |
 | Son | Intervalle |
-| Illusion | Cadre penché, Les rails |
-| Attention | Le changement |
+| Illusion | Cadre penché, Les rails, Le trait caché, Luminosité |
+| Attention | Le changement, La foule |
+| Réflexes | Réflexe, Le funambule |
+| Mémoire | Les étoiles |
 | Clavier | Au clavier (recopier une phrase) |
 | Géographie | Habitants (les 42 communes de plus de 100 000 habitants, chiffres Insee 2023) |
 
-Chaque jour, 10 tests sont tirés parmi les 23, du plus facile au plus difficile.
+Chaque jour, 10 tests sont tirés parmi les 32, du plus facile au plus difficile.
 
 ## Ajouter un test
 

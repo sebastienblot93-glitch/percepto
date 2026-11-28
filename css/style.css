@@ -619,3 +619,5 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
   font: 600 20px ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 .type-input:focus { outline: 3px solid var(--toi-fonce); outline-offset: 2px; }
+
+.controls > .color-slider { width: 100%; }

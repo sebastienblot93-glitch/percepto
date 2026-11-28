@@ -22,6 +22,15 @@ import chrono from './chrono.js';
 import battements from './battements.js';
 import billard from './billard.js';
 import clavier from './clavier.js';
+import reflexe from './reflexe.js';
+import funambule from './funambule.js';
+import compas from './compas.js';
+import surface from './surface.js';
+import traitcache from './traitcache.js';
+import etoiles from './etoiles.js';
+import foule from './foule.js';
+import centre from './centre.js';
+import luminosite from './luminosite.js';
 
 export const TESTS = [
   compter,
@@ -47,6 +56,15 @@ export const TESTS = [
   battements,
   billard,
   clavier,
+  reflexe,
+  funambule,
+  compas,
+  surface,
+  traitcache,
+  etoiles,
+  foule,
+  centre,
+  luminosite,
 ];
 
 export const REG = Object.fromEntries(TESTS.map((t) => [t.id, t]));
