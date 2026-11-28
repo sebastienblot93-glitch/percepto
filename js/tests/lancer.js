@@ -12,7 +12,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Deviner où retombe une balle lancée en l’air',
   brief: 'Une balle va être lancée en l’air vers l’avant, puis disparaître en plein vol.\nDevine où elle retombe : touche le sol à l’endroit de l’atterrissage, ajuste en glissant, puis valide.',
-  tolerance: 45,
+  tolerance: 40,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Prudent', personaPos: 'Le Lanceur' },
 

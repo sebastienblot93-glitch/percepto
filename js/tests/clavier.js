@@ -17,7 +17,7 @@ const PHRASES = [
   "On voit très bien les étoiles quand on s'éloigne des grandes villes.",
 ];
 
-const REF_WPM = 45; // 45 mots par minute sans faute = 100
+const REF_WPM = 100; // 100 mots par minute sans faute = 100
 const FONT = '600 42px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 
 // Les accents, la casse des apostrophes typographiques et les espaces multiples ne comptent pas.
@@ -100,7 +100,7 @@ export default {
   name: 'Au clavier',
   family: 'Clavier',
   tagline: 'Recopier une phrase vite et sans faute',
-  brief: 'Recopie au clavier la phrase affichée, vite et sans faute.\nLe chrono démarre à ta première touche. La vitesse compte, et chaque faute coûte des points.',
+  brief: 'Recopie au clavier la phrase affichée, vite et sans faute.\nLe chrono démarre à ta première touche. 100 mots par minute sans faute valent 100 points, et chaque faute en coûte.',
   tolerance: 30,
   format: (v) => `${fmt(v)} points`,
   labels: null,
