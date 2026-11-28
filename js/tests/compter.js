@@ -33,7 +33,7 @@ export default {
   },
 
   error: (a, t) => ((a - t.n) / t.n) * 100,
-  describe: (t, a) => `Tu as dit ${a}, il y en avait ${t.n}.`,
+  describe: (t, a) => (a === t.n ? `Il y avait exactement ${t.n} points.` : `Tu as dit ${a}, il y en avait ${t.n}.`),
 
   reveal(ctx, t, a) {
     for (const p of t.pts) circle(ctx.g, p.x, p.y, 11, C.verite);

@@ -64,7 +64,10 @@ export default {
   },
 
   error: (a, t) => ((a - t.d) / t.d) * 100,
-  describe: (t, a) => `La pause durait ${fmt(t.d / 1000, 2)} s, ton appui ${fmt(a / 1000, 2)} s.`,
+  describe: (t, a) =>
+    fmt(a / 1000, 2) === fmt(t.d / 1000, 2)
+      ? `Ton appui a duré exactement autant que la pause : ${fmt(t.d / 1000, 2)} s.`
+      : `La pause durait ${fmt(t.d / 1000, 2)} s, ton appui ${fmt(a / 1000, 2)} s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

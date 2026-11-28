@@ -64,7 +64,10 @@ export default {
 
   error: (a, t) => Math.sign(t.frame) * a,
   magnitude: (a) => Math.abs(a),
-  describe: (t, a) => `Ton trait penchait de ${fmt(Math.abs(a), 1)}° vers la ${a > 0 ? 'droite' : 'gauche'}.`,
+  describe: (t, a) =>
+    fmt(Math.abs(a), 1) === '0,0'
+      ? 'Ton trait est parfaitement vertical.'
+      : `Ton trait penchait de ${fmt(Math.abs(a), 1)}° vers la ${a > 0 ? 'droite' : 'gauche'}.`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

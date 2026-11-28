@@ -18,7 +18,7 @@ export const band = (score) => (score >= 80 ? 'a' : score >= 55 ? 'b' : score >=
 export const square = (score) => ({ a: '🟩', b: '🟨', c: '🟧', d: '🟥' })[band(score)];
 
 export function verdictWord(score) {
-  if (score >= 97) return 'Parfait !';
+  if (score >= 100) return 'Parfait !';
   if (score >= 90) return 'Excellent !';
   if (score >= 80) return 'Très bien vu';
   if (score >= 55) return 'Bien joué';

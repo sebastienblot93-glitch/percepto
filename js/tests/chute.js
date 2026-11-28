@@ -61,7 +61,10 @@ export default {
   },
 
   error: (a, t) => a - t.T,
-  describe: (t, a) => `La balle touchait le sol à ${fmt(t.T / 1000, 2)} s, tu as touché à ${fmt(a / 1000, 2)} s.`,
+  describe: (t, a) =>
+    fmt(a / 1000, 2) === fmt(t.T / 1000, 2)
+      ? `Tu as touché pile à l’impact, à ${fmt(t.T / 1000, 2)} s.`
+      : `La balle touchait le sol à ${fmt(t.T / 1000, 2)} s, tu as touché à ${fmt(a / 1000, 2)} s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

@@ -51,7 +51,7 @@ export default {
   },
 
   error: (a, t) => ((a - t.n) / t.n) * 100,
-  describe: (t, a) => `La lumière a clignoté ${t.n} fois, tu as dit ${a}.`,
+  describe: (t, a) => (a === t.n ? `La lumière a clignoté exactement ${t.n} fois.` : `La lumière a clignoté ${t.n} fois, tu as dit ${a}.`),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

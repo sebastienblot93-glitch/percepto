@@ -84,7 +84,10 @@ export default {
   },
 
   error: (a, t) => Math.log(a / t.v) * 100,
-  describe: (t, a) => `Ta bille allait à ${fmt((a / t.v) * 100)} % de la vitesse du modèle.`,
+  describe: (t, a) =>
+    fmt((a / t.v) * 100) === '100'
+      ? 'Ta bille roule exactement à la vitesse du modèle.'
+      : `Ta bille allait à ${fmt((a / t.v) * 100)} % de la vitesse du modèle.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

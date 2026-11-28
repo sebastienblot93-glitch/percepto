@@ -67,7 +67,10 @@ export default {
   },
 
   error: (a, t) => a - t.pct,
-  describe: (t, a) => `Tu as dit ${a} %, il y avait ${fmt(t.pct)} % de points ${t.pair[t.asked].nom}.`,
+  describe: (t, a) =>
+    String(a) === fmt(t.pct)
+      ? `Il y avait exactement ${a} % de points ${t.pair[t.asked].nom}.`
+      : `Tu as dit ${a} %, il y avait ${fmt(t.pct)} % de points ${t.pair[t.asked].nom}.`,
 
   reveal(ctx, t) {
     this.draw(ctx, t);

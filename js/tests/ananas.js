@@ -419,7 +419,8 @@ export default {
   },
 
   error: (a, t) => a - t.target,
-  describe: (t, a) => `Ta tranche contenait ${fmt(a)} % du fruit, la cible était ${t.target} %.`,
+  describe: (t, a) =>
+    fmt(a) === String(t.target) ? `Ta tranche contient exactement ${t.target} % du fruit.` : `Ta tranche contenait ${fmt(a)} % du fruit, la cible était ${t.target} %.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

@@ -79,7 +79,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.target) / t.target) * 100,
-  describe: (t, a) => `Tu as arrêté le chrono à ${fmt(a, 2)} s pour ${t.target},00 s.`,
+  describe: (t, a) =>
+    fmt(a, 2) === `${t.target},00` ? `Tu as arrêté le chrono pile à ${t.target},00 s.` : `Tu as arrêté le chrono à ${fmt(a, 2)} s pour ${t.target},00 s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

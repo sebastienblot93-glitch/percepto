@@ -66,7 +66,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.len) / t.len) * 100,
-  describe: (t, a) => `Ton segment mesurait ${fmt((a / t.len) * 100)} % du segment blanc.`,
+  describe: (t, a) =>
+    fmt((a / t.len) * 100) === '100' ? 'Ton segment a exactement la longueur du blanc.' : `Ton segment mesurait ${fmt((a / t.len) * 100)} % du segment blanc.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

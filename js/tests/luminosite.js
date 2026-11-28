@@ -80,7 +80,9 @@ export default {
 
   error: (a, t) => a - t.L,
   describe: (t, a) =>
-    `Le modèle avait une luminosité de ${fmt(t.L)} sur 100, ton gris ${fmt(a)}. Le fond ${t.bgLeft < t.bgRight ? 'sombre fait paraître le modèle plus clair' : 'clair fait paraître le modèle plus sombre'}.`,
+    fmt(a) === fmt(t.L)
+      ? `Ton gris a exactement la luminosité du modèle (${fmt(t.L)} sur 100), malgré les fonds.`
+      : `Le modèle avait une luminosité de ${fmt(t.L)} sur 100, ton gris ${fmt(a)}. Le fond ${t.bgLeft < t.bgRight ? 'sombre fait paraître le modèle plus clair' : 'clair fait paraître le modèle plus sombre'}.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

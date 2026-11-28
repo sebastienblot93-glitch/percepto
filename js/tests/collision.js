@@ -69,7 +69,10 @@ export default {
   },
 
   error: (a, t) => a - t.tc,
-  describe: (t, a) => `Le choc avait lieu à ${fmt(t.tc / 1000, 2)} s, tu as tapé à ${fmt(a / 1000, 2)} s.`,
+  describe: (t, a) =>
+    fmt(a / 1000, 2) === fmt(t.tc / 1000, 2)
+      ? `Tu as touché pile au moment du choc, à ${fmt(t.tc / 1000, 2)} s.`
+      : `Le choc avait lieu à ${fmt(t.tc / 1000, 2)} s, tu as tapé à ${fmt(a / 1000, 2)} s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

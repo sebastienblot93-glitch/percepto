@@ -58,7 +58,10 @@ export default {
     const m = mean(d) - t.ioi;
     return Math.sqrt(m * m + (0.5 * sd(d)) ** 2);
   },
-  describe: (t, a) => `Tempo montré : un temps toutes les ${t.ioi} ms. Le tien : ${fmt(mean(iois(a)))} ms en moyenne.`,
+  describe: (t, a) =>
+    fmt(mean(iois(a))) === fmt(t.ioi)
+      ? `Tu as gardé exactement le tempo : un temps toutes les ${t.ioi} ms.`
+      : `Tempo montré : un temps toutes les ${t.ioi} ms. Le tien : ${fmt(mean(iois(a)))} ms en moyenne.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

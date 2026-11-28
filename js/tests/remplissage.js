@@ -103,7 +103,10 @@ export default {
   },
 
   error: (a, t) => (a - t.target) * 100,
-  describe: (t, a) => `Tu as arrêté à ${fmt(a * 100)} % du volume, au lieu de ${fmt(t.target * 100)} %.`,
+  describe: (t, a) =>
+    fmt(a * 100) === fmt(t.target * 100)
+      ? `Tu as arrêté pile à ${t.label} du volume.`
+      : `Tu as arrêté à ${fmt(a * 100)} % du volume, au lieu de ${fmt(t.target * 100)} %.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

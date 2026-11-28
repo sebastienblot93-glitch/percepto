@@ -70,7 +70,7 @@ export default {
   },
 
   error: (a, t) => wrap180(a - t.target),
-  describe: (t, a) => `Cible ${t.target}°, toi ${fmt(a)}°.`,
+  describe: (t, a) => (fmt(a) === String(t.target) ? `Ton trait fait exactement ${t.target}°.` : `Cible ${t.target}°, toi ${fmt(a)}°.`),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

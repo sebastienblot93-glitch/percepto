@@ -133,7 +133,9 @@ export default {
 
   error: (a, t) => Math.log(a / t.pop) * 100,
   describe: (t, a) =>
-    `${t.name} compte ${fmt(t.pop)} habitants (${t.rank === 1 ? '1re' : `${t.rank}e`} commune de France). Tu as dit ${fmt(a)}.`,
+    `${t.name} compte ${fmt(t.pop)} habitants (${t.rank === 1 ? '1re' : `${t.rank}e`} commune de France).${
+      Math.round(a / 1000) === Math.round(t.pop / 1000) ? ' Tu étais à moins de mille habitants près !' : ` Tu as dit ${fmt(a)}.`
+    }`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

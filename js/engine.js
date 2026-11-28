@@ -445,11 +445,16 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     fadeReveal(ctx, test, truth, answer);
 
     const showDir = test.labels && score < 97 && (!test.magnitude || Math.abs(signed) >= 0.5 * mag);
+    // « Pile dans le mille » seulement si l'écart affiché est nul (0 %, 0,0°, ×1,00…).
+    const shown = test.format(mag);
+    const exact = /^(×1(,0+)?|0(,0+)?)(?![\d,])/.test(shown);
     const gap = test.gapText
       ? test.gapText(answer, truth)
-      : score >= 97
+      : exact
         ? 'Pile dans le mille.'
-        : `Écart : ${test.format(mag)}${showDir ? `, ${signed < 0 ? test.labels.neg : test.labels.pos}` : ''}.`;
+        : score >= 97
+          ? `Écart : ${shown}, presque parfait.`
+          : `Écart : ${shown}${showDir ? `, ${signed < 0 ? test.labels.neg : test.labels.pos}` : ''}.`;
     const detail = test.describe ? test.describe(truth, answer) : '';
 
     const v = document.createElement('div');

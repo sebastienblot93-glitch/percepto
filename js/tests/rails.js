@@ -72,7 +72,8 @@ export default {
 
   error: (a, t) => (t.upperAdj ? (t.ref - a) / t.ref : (a - t.ref) / t.ref) * 100,
   magnitude: (a, t) => (Math.abs(a - t.ref) / t.ref) * 100,
-  describe: (t, a) => `Ta barre mesurait ${fmt((a / t.ref) * 100)} % de la barre blanche.`,
+  describe: (t, a) =>
+    fmt((a / t.ref) * 100) === '100' ? 'Ta barre a exactement la longueur de la barre blanche.' : `Ta barre mesurait ${fmt((a / t.ref) * 100)} % de la barre blanche.`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

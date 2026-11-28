@@ -72,7 +72,9 @@ export default {
   magnitude: (a, t) => mean(iois(a).map((v, i) => Math.abs(v - t.ivs[i]))),
   describe(t, a) {
     const total = t.ivs.reduce((s, v) => s + v, 0);
-    return `Durée du rythme : ${fmt(total)} ms. La tienne : ${fmt(a[a.length - 1] - a[0])} ms.`;
+    const mine = a[a.length - 1] - a[0];
+    if (fmt(mine) === fmt(total)) return `Ton rythme a exactement la bonne durée : ${fmt(total)} ms.`;
+    return `Durée du rythme : ${fmt(total)} ms. La tienne : ${fmt(mine)} ms.`;
   },
 
   reveal(ctx, t, a) {

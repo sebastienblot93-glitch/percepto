@@ -66,7 +66,10 @@ export default {
   },
 
   error: (a, t) => ((Math.PI * a * a) / t.area - 1) * 100,
-  describe: (t, a) => `La surface de ton cercle valait ${fmt(((Math.PI * a * a) / t.area) * 100)} % de celle du ${t.kind}.`,
+  describe: (t, a) =>
+    fmt(((Math.PI * a * a) / t.area) * 100) === '100'
+      ? `Ton cercle a exactement la surface du ${t.kind}.`
+      : `La surface de ton cercle valait ${fmt(((Math.PI * a * a) / t.area) * 100)} % de celle du ${t.kind}.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;
