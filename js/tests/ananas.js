@@ -296,7 +296,7 @@ export default {
   name: 'L’ananas',
   family: 'Physique intuitive',
   tagline: 'Couper une tranche qui fait la bonne part du fruit',
-  brief: (t) => `Coupe une tranche qui contient ${t.target} % de l’ananas, en partant du bas. La couronne ne compte pas.`,
+  brief: (t) => `Coupe une tranche de bas en haut : de la base posée sur la planche jusqu’au couteau, elle doit contenir ${t.target} % du fruit. La couronne ne compte pas.`,
   tolerance: 6,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'tranche trop petite', pos: 'tranche trop grosse', personaNeg: 'Le Frugal', personaPos: "L'Affamé" },
@@ -333,11 +333,18 @@ export default {
       drawBoard(g, t);
       g.drawImage(layer, 0, 0, 1000, 1000);
       if (y !== null) {
+        // La tranche comptée (de la base au couteau) est teintée en bleu.
+        g.save();
+        bodyPath(g, t);
+        g.clip();
+        g.fillStyle = 'rgba(88,198,230,0.32)';
+        g.fillRect(0, y, 1000, YB - y + 4);
+        g.restore();
         guide(g, t, y, C.toi, [16, 12]);
         drawKnife(g, CX + radius(t, hOf(y)) + 40, y);
       }
       text(g, `${t.target} %`, 60, 70, { size: 46, color: C.blanc, align: 'left' });
-      text(g, 'à couper', 60, 112, { size: 24, color: C.trait, align: 'left', weight: 400 });
+      text(g, 'du fruit, depuis la base', 60, 112, { size: 24, color: C.trait, align: 'left', weight: 400 });
     };
     draw();
     ctx.hint('Touche l’ananas à la hauteur où couper, ajuste en glissant, puis coupe.');

@@ -13,6 +13,8 @@ function scale(g) {
   }
   text(g, '+1 octave', 560, yOf(12), { size: 26, color: C.dim, align: 'left', weight: 400 });
   text(g, '−1 octave', 560, yOf(-12), { size: 26, color: C.dim, align: 'left', weight: 400 });
+  text(g, '↑ plus aigu', 500, 40, { size: 26, color: C.trait, weight: 400 });
+  text(g, '↓ plus grave', 500, 962, { size: 26, color: C.trait, weight: 400 });
   circle(g, 500, 500, 16, C.blanc);
   text(g, '1re note', 440, 500, { size: 28, color: C.blanc, align: 'right' });
 }
@@ -22,7 +24,7 @@ export default {
   name: 'Intervalle',
   family: 'Son',
   tagline: 'Situer une note par rapport à une autre',
-  brief: 'Deux notes vont jouer. La première est au centre de l’échelle : place la seconde à la bonne hauteur.',
+  brief: 'Deux notes vont jouer. La première est au centre de l’échelle : place la seconde plus haut si elle est plus aiguë, plus bas si elle est plus grave.',
   tolerance: 1.8,
   format: (v) => `${fmt(v, 1)} demi-ton${Math.abs(v) >= 2 ? 's' : ''}`,
   labels: { neg: 'intervalle trop petit', pos: 'intervalle trop grand', personaNeg: 'Le Discret', personaPos: 'Le Lyrique' },

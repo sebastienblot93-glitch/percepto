@@ -16,7 +16,7 @@ export default {
   name: 'Angle',
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
-  brief: (t) => `Trace un trait qui forme un angle de ${t.target}° avec le pointillé, dans le sens inverse des aiguilles d’une montre.`,
+  brief: (t) => `Pars du trait pointillé et tourne vers la gauche, dans le sens inverse des aiguilles d’une montre (la petite flèche) : trace un trait à ${t.target}° de lui.`,
   tolerance: 8,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },
@@ -43,6 +43,9 @@ export default {
       ctx.board.clear();
       this.drawBase(ctx, t);
       if (dir !== null) {
+        // L'arc montre l'angle ouvert depuis le pointillé, dans le sens demandé.
+        const open = (((dir - t.ref) % 360) + 360) % 360;
+        if (open > 1) arc(ctx.g, t.ref, t.ref + open, 120, C.dim, 4);
         const b = polar(dir, R);
         line(ctx.g, 500, 500, b.x, b.y, C.toi, 7);
       }

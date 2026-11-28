@@ -35,19 +35,20 @@ js/board.js         plateau canvas en coordonnées 0 à 1000 et outils de dessin
 js/tests/           un fichier par test + index.js (le catalogue)
 ```
 
-## Les 16 tests
+## Les 18 tests
 
 | Famille | Tests |
 | --- | --- |
 | Ensemble | Compter, Proportion, Orientation moyenne |
-| Espace et vision | Angle, Périphérie |
+| Espace et vision | Angle, Périphérie, La couleur |
 | Temps | Tempo, Rythme vu, Durée remplie |
 | Physique intuitive | Collision, Remplissage, La lampe, L’ananas |
 | Son | Intervalle |
 | Illusion | Cadre penché, Les rails |
 | Attention | Le changement |
+| Géographie | Habitants (les 42 communes de plus de 100 000 habitants, chiffres Insee 2023) |
 
-Chaque jour, 10 tests sont tirés parmi les 16, du plus facile au plus difficile.
+Chaque jour, 10 tests sont tirés parmi les 18, du plus facile au plus difficile.
 
 ## Ajouter un test
 

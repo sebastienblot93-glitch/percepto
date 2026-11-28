@@ -577,3 +577,33 @@ main {
 /* Pendant les tests à frappe, toute la page réagit au toucher */
 body.tap-anywhere { cursor: pointer; touch-action: manipulation; }
 body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
+
+/* Curseurs de couleur : la piste montre la couleur obtenue */
+.color-sliders { display: grid; gap: 14px; width: 100%; }
+.color-slider { display: grid; gap: 6px; }
+.color-slider span { font: 700 15px var(--display); }
+.color-slider input {
+  --track: var(--papier-2);
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  border-radius: 13px;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.color-slider input::-webkit-slider-runnable-track { background: transparent; }
+.color-slider input::-moz-range-track { background: transparent; }
+.color-slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: transparent;
+  border: 5px solid #fff;
+  box-shadow: 0 0 0 2px var(--encre), 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.color-slider input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: transparent; border: 5px solid #fff; box-shadow: 0 0 0 2px var(--encre); }
+.color-slider.untouched input::-webkit-slider-thumb { opacity: 0; }
+.color-slider.untouched input::-moz-range-thumb { opacity: 0; }
