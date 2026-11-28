@@ -28,8 +28,8 @@ export default {
   name: 'Vitesse',
   family: 'Temps',
   tagline: 'Régler une bille à la même vitesse qu’une autre',
-  brief: 'Règle ta bille pour qu’elle roule aussi vite que le modèle.',
-  tolerance: 12,
+  brief: 'La bille modèle passe une seule fois : mémorise sa vitesse, puis règle la tienne pareil.',
+  tolerance: 18,
   format: (v) => `${fmt((Math.exp(Math.abs(v) / 100) - 1) * 100)} %`,
   labels: { neg: 'trop lente', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
 
@@ -39,8 +39,26 @@ export default {
     return { v: (A1 - A0) / dur, offset: rng.float(0, B1 - B0) };
   },
 
-  run(ctx, t) {
+  async run(ctx, t) {
     const g = ctx.g;
+    // 1. La bille modèle traverse une seule fois.
+    ctx.board.clear();
+    lanes(g);
+    ctx.hint('Regarde bien la bille modèle…');
+    await ctx.wait(700);
+    await new Promise((resolve) => {
+      ctx.animate((el) => {
+        const x = A0 + t.v * el;
+        ctx.board.clear();
+        lanes(g);
+        if (x <= A1) circle(g, x, YA, 24, C.verite);
+        if (x > A1) {
+          resolve();
+          return false;
+        }
+      });
+    });
+    // 2. Ta bille tourne en boucle, à la vitesse du curseur.
     let u = null; // vitesse de ta bille : aucune tant que le curseur n'a pas été touché
     let mine = 0; // distance parcourue par ta bille
     let last = null;
@@ -59,10 +77,10 @@ export default {
       if (u !== null) mine += u * dt;
       ctx.board.clear();
       lanes(g);
-      circle(g, loop(A0, A1 - A0, t.v, el), YA, 24, C.verite);
       circle(g, loop(B0, B1 - B0, 1, mine, t.offset), YB, 24, u === null ? C.trait : C.toi);
     });
-    return ctx.clicked(btn).then(() => u);
+    await ctx.clicked(btn);
+    return u;
   },
 
   error: (a, t) => Math.log(a / t.v) * 100,
