@@ -20,8 +20,19 @@ function scene(ctx, t, len) {
   line(g, 500 + t.w, BOT, 504, TOP, C.trait, 6);
   const upLen = t.upperAdj ? len : t.ref;
   const lowLen = t.upperAdj ? t.ref : len;
-  line(g, 500 - upLen / 2, Y_UP, 500 + upLen / 2, Y_UP, t.upperAdj ? C.toi : C.blanc, 16);
-  line(g, 500 - lowLen / 2, Y_LOW, 500 + lowLen / 2, Y_LOW, t.upperAdj ? C.blanc : C.toi, 16);
+  const bar = (l, y, adj) => {
+    if (!adj) return line(g, 500 - l / 2, y, 500 + l / 2, y, C.blanc, 16);
+    if (l !== null) return line(g, 500 - l / 2, y, 500 + l / 2, y, C.toi, 16);
+    // Pas encore de barre : un simple repère montre où la tracer.
+    g.save();
+    g.beginPath();
+    g.arc(500, y, 9, 0, Math.PI * 2);
+    g.fillStyle = C.trait;
+    g.fill();
+    g.restore();
+  };
+  bar(upLen, Y_UP, t.upperAdj);
+  bar(lowLen, Y_LOW, !t.upperAdj);
 }
 
 export default {
@@ -29,7 +40,7 @@ export default {
   name: 'Les rails',
   family: 'Illusion',
   tagline: 'Égaliser deux barres malgré la perspective',
-  brief: 'Règle la barre bleue pour qu’elle ait exactement la même longueur à l’écran que la barre blanche.',
+  brief: 'Au niveau du point gris, trace une barre qui ait exactement la même longueur à l’écran que la barre blanche.',
   tolerance: 6,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'à contre-courant de l’illusion', pos: 'dans le sens de l’illusion', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
@@ -40,27 +51,22 @@ export default {
   },
 
   async run(ctx, t) {
-    let len = t.start;
-    let lastX = null;
+    let len = null;
     scene(ctx, t, len);
-    ctx.hint('Fais glisser de gauche à droite pour régler la barre bleue (flèches ← → pour affiner).');
+    const btn = ctx.button('Valider', { disabled: true });
+    ctx.hint('Touche le plateau pour fixer le bout de ta barre (elle part du centre), ajuste en glissant.');
     const set = (v) => {
-      len = clamp(v, 60, 420);
+      len = clamp(v, 30, 460);
+      btn.disabled = false;
       scene(ctx, t, len);
     };
-    ctx.pointer({
-      down: (p) => (lastX = p.x),
-      move: (p, active) => {
-        if (!active || lastX === null) return;
-        set(len + (p.x - lastX) * 0.25);
-        lastX = p.x;
-      },
-    });
+    const fromPoint = (p) => set(2 * Math.abs(p.x - 500));
+    ctx.pointer({ down: fromPoint, move: (p, active) => active && fromPoint(p) });
     ctx.keys((e) => {
-      if (e.key === 'ArrowLeft') set(len - 1), e.preventDefault();
-      if (e.key === 'ArrowRight') set(len + 1), e.preventDefault();
+      if (e.key === 'ArrowLeft') set((len ?? t.ref) - 1), e.preventDefault();
+      if (e.key === 'ArrowRight') set((len ?? t.ref) + 1), e.preventDefault();
     });
-    await ctx.waitButton('Valider');
+    await ctx.clicked(btn);
     return len;
   },
 

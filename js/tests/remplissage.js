@@ -85,12 +85,12 @@ export default {
     this.draw(ctx, t, 0);
     ctx.hint('Prépare-toi…');
     await ctx.wait(800);
-    ctx.hint(`Arrête à ${t.label} du volume.`);
+    ctx.hint(`Touche l’écran n’importe où pour arrêter à ${t.label} du volume.`);
     return new Promise((resolve) => {
       let stopAt = null;
       ctx.taps(() => {
         if (stopAt === null) stopAt = true;
-      }, 'Stop');
+      });
       ctx.animate((el) => {
         const f = Math.min(1, el / t.dur);
         this.draw(ctx, t, f);

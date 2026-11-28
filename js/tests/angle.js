@@ -16,7 +16,7 @@ export default {
   name: 'Angle',
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
-  brief: (t) => `Oriente le trait plein pour former un angle de ${t.target}° avec le pointillé, dans le sens inverse des aiguilles d’une montre.`,
+  brief: (t) => `Trace un trait qui forme un angle de ${t.target}° avec le pointillé, dans le sens inverse des aiguilles d’une montre.`,
   tolerance: 8,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },
@@ -38,17 +38,19 @@ export default {
   },
 
   async run(ctx, t) {
-    let dir = t.ref;
+    let dir = null;
     const draw = () => {
       ctx.board.clear();
       this.drawBase(ctx, t);
-      const b = polar(dir, R);
-      line(ctx.g, 500, 500, b.x, b.y, C.toi, 7);
+      if (dir !== null) {
+        const b = polar(dir, R);
+        line(ctx.g, 500, 500, b.x, b.y, C.toi, 7);
+      }
       circle(ctx.g, 500, 500, 10, C.blanc);
       text(ctx.g, `${t.target}°`, 500, 52, { size: 44, color: C.blanc });
     };
     draw();
-    ctx.hint('Fais glisser sur le plateau pour orienter le trait (flèches ← → pour affiner).');
+    ctx.hint('Touche le plateau dans la direction voulue, puis ajuste en glissant (flèches ← → pour affiner).');
     const btn = ctx.button('Valider', { disabled: true });
     const set = (d) => {
       dir = d;
@@ -57,8 +59,8 @@ export default {
     };
     ctx.pointer({ down: (p) => set(angleOf(p)), move: (p, active) => active && set(angleOf(p)) });
     ctx.keys((e) => {
-      if (e.key === 'ArrowLeft') set(dir + 0.5), e.preventDefault();
-      if (e.key === 'ArrowRight') set(dir - 0.5), e.preventDefault();
+      if (e.key === 'ArrowLeft') set((dir ?? t.ref) + 0.5), e.preventDefault();
+      if (e.key === 'ArrowRight') set((dir ?? t.ref) - 0.5), e.preventDefault();
     });
     await ctx.clicked(btn);
     return (((dir - t.ref) % 360) + 360) % 360;

@@ -129,22 +129,35 @@ function makeCtx(stage, rng, level, signal) {
       await ctx.clicked(b);
       return b;
     },
-    slider({ min, max, step = 1, value, label, format = (v) => String(v) }) {
+    // Curseur sans valeur proposée : rien n'est affiché tant que le joueur n'a pas touché.
+    slider({ min, max, step = 1, label, format = (v) => String(v) }) {
       const wrap = document.createElement('label');
-      wrap.className = 'slider';
+      wrap.className = 'slider untouched';
       const out = document.createElement('output');
       const input = document.createElement('input');
-      Object.assign(input, { type: 'range', min, max, step, value });
+      Object.assign(input, { type: 'range', min, max, step, value: (min + max) / 2 });
       input.setAttribute('aria-label', label);
-      const upd = () => (out.textContent = format(Number(input.value)));
+      out.textContent = 'Fais glisser le curseur';
+      let touched = false;
+      const firsts = [];
+      const upd = () => {
+        out.textContent = format(Number(input.value));
+        if (!touched) {
+          touched = true;
+          wrap.classList.remove('untouched');
+          firsts.forEach((f) => f());
+        }
+      };
       input.addEventListener('input', upd);
-      upd();
       wrap.append(out, input);
       stage.controls.append(wrap);
       return {
         el: input,
         get value() {
           return Number(input.value);
+        },
+        onFirst(fn) {
+          firsts.push(fn);
         },
       };
     },
@@ -173,26 +186,25 @@ function makeCtx(stage, rng, level, signal) {
     keys(fn) {
       ctx.on(window, 'keydown', fn);
     },
-    // Frappes : clic sur le plateau, gros bouton ou barre d'espace.
-    taps(onTap, label = 'Taper') {
-      const b = ctx.button(label, { cls: 'btn-tap' });
+    // Frappes : un toucher n'importe où sur la page (hors en-tête) ou la barre d'espace.
+    taps(onTap) {
       const fire = (e) => {
+        if (e.type === 'pointerdown' && (e.button > 0 || e.target.closest?.('.top-wrap'))) return;
         e.preventDefault();
         onTap(performance.now());
       };
-      ctx.on(stage.canvas, 'pointerdown', fire);
-      ctx.on(b, 'pointerdown', fire);
-      ctx.on(b, 'click', (e) => e.preventDefault());
+      document.body.classList.add('tap-anywhere');
+      cleanups.push(() => document.body.classList.remove('tap-anywhere'));
+      ctx.on(window, 'pointerdown', fire);
       ctx.on(window, 'keydown', (e) => {
         if ((e.code === 'Space' || e.key === ' ') && !e.repeat) fire(e);
       });
-      return b;
     },
-    // Appui maintenu : plateau, bouton ou barre d'espace.
-    hold(onDown, onUp, label = 'Maintenir') {
-      const b = ctx.button(label, { cls: 'btn-tap' });
+    // Appui maintenu : n'importe où sur la page (hors en-tête) ou la barre d'espace.
+    hold(onDown, onUp) {
       let down = false;
       const start = (e) => {
+        if (e.type === 'pointerdown' && (e.button > 0 || e.target.closest?.('.top-wrap'))) return;
         e.preventDefault();
         if (down) return;
         down = true;
@@ -204,8 +216,9 @@ function makeCtx(stage, rng, level, signal) {
         down = false;
         onUp(performance.now());
       };
-      ctx.on(stage.canvas, 'pointerdown', start);
-      ctx.on(b, 'pointerdown', start);
+      document.body.classList.add('tap-anywhere');
+      cleanups.push(() => document.body.classList.remove('tap-anywhere'));
+      ctx.on(window, 'pointerdown', start);
       ctx.on(window, 'pointerup', end);
       ctx.on(window, 'pointercancel', end);
       ctx.on(window, 'keydown', (e) => {
@@ -214,7 +227,6 @@ function makeCtx(stage, rng, level, signal) {
       ctx.on(window, 'keyup', (e) => {
         if (e.code === 'Space' || e.key === ' ') end(e);
       });
-      return b;
     },
     cleanup() {
       cleanups.splice(0).forEach((f) => {

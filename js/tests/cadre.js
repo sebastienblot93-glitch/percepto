@@ -11,6 +11,7 @@ function scene(ctx, t, rod, color = C.toi) {
   g.lineWidth = 10;
   g.strokeRect(-280, -280, 560, 560);
   g.restore();
+  if (rod === null) return;
   g.save();
   g.translate(500, 500);
   g.rotate((rod * Math.PI) / 180);
@@ -23,7 +24,7 @@ export default {
   name: 'Cadre penché',
   family: 'Illusion',
   tagline: 'Redresser un trait à l’intérieur d’un cadre incliné',
-  brief: 'Redresse le trait pour qu’il soit parfaitement vertical. Attention, le cadre penche.',
+  brief: 'Trace un trait parfaitement vertical au centre du cadre. Attention, le cadre penche.',
   tolerance: 3.5,
   format: (v) => `${fmt(v, 1)}°`,
   labels: { neg: 'penché à l’opposé du cadre', pos: 'penché comme le cadre', personaNeg: "L'Indépendant", personaPos: "L'Influençable" },
@@ -33,27 +34,31 @@ export default {
   },
 
   async run(ctx, t) {
-    let rod = t.rod0;
-    let lastX = null;
+    let rod = null;
     scene(ctx, t, rod);
-    ctx.hint('Fais glisser de gauche à droite pour tourner le trait (flèches ← → pour affiner).');
+    const btn = ctx.button('Valider', { disabled: true });
+    ctx.hint('Touche le plateau loin du centre pour orienter le trait, ajuste en glissant (flèches ← → pour affiner).');
     const set = (v) => {
-      rod = clamp(v, -45, 45);
+      rod = clamp(v, -89, 89);
+      btn.disabled = false;
       scene(ctx, t, rod);
     };
-    ctx.pointer({
-      down: (p) => (lastX = p.x),
-      move: (p, active) => {
-        if (!active || lastX === null) return;
-        set(rod + (p.x - lastX) * 0.08);
-        lastX = p.x;
-      },
-    });
+    // Le trait passe par le centre et pointe vers le doigt.
+    const fromPoint = (p) => {
+      const dx = p.x - 500;
+      const dy = p.y - 500;
+      if (Math.hypot(dx, dy) < 40) return;
+      let a = (Math.atan2(dx, -dy) * 180) / Math.PI;
+      if (a > 90) a -= 180;
+      if (a < -90) a += 180;
+      set(a);
+    };
+    ctx.pointer({ down: fromPoint, move: (p, active) => active && fromPoint(p) });
     ctx.keys((e) => {
-      if (e.key === 'ArrowLeft') set(rod - 0.25), e.preventDefault();
-      if (e.key === 'ArrowRight') set(rod + 0.25), e.preventDefault();
+      if (e.key === 'ArrowLeft') set((rod ?? 0) - 0.25), e.preventDefault();
+      if (e.key === 'ArrowRight') set((rod ?? 0) + 0.25), e.preventDefault();
     });
-    await ctx.waitButton('Valider');
+    await ctx.clicked(btn);
     return rod;
   },
 

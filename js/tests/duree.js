@@ -36,7 +36,7 @@ export default {
     await ctx.wait(100);
     this.lamp(ctx, false);
     await ctx.wait(t.gap);
-    ctx.hint('Maintiens l’appui aussi longtemps que cet intervalle, puis relâche.');
+    ctx.hint('Garde le doigt appuyé n’importe où aussi longtemps que cet intervalle, puis relâche.');
     return new Promise((resolve) => {
       let start = null;
       let ticks = 0;

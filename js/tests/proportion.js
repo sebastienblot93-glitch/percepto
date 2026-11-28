@@ -59,8 +59,10 @@ export default {
     circle(ctx.g, 500, 430, 46, col.c);
     text(ctx.g, `Quelle part de points ${col.nom} ?`, 500, 560, { size: 40, color: C.blanc });
     ctx.hint(`Quelle part de points ${col.nom} ?`);
-    const s = ctx.slider({ min: 0, max: 100, value: t.start, label: `Pourcentage de points ${col.nom}`, format: (v) => `${v} % de ${col.nom}` });
-    await ctx.waitButton('Valider');
+    const s = ctx.slider({ min: 0, max: 100, label: `Pourcentage de points ${col.nom}`, format: (v) => `${v} % de ${col.nom}` });
+    const btn = ctx.button('Valider', { disabled: true });
+    s.onFirst(() => (btn.disabled = false));
+    await ctx.clicked(btn);
     return s.value;
   },
 

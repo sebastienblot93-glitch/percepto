@@ -49,7 +49,7 @@ export default {
         const on = times.some((x) => s >= x && s - x < 90);
         if (phase === 'watch' && s > end + 400) {
           phase = 'tap';
-          ctx.hint(`À toi : reproduis le rythme en ${t.n} frappes.`);
+          ctx.hint(`À toi : touche l’écran ${t.n} fois pour reproduire le rythme.`);
         }
         const tapOn = now - lastTap < 100;
         ctx.board.clear();

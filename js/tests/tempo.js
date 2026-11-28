@@ -37,7 +37,7 @@ export default {
         const beatOn = since >= 0 && k < t.beats && since - k * t.ioi < 110;
         if (phase === 'listen' && since > (t.beats - 1) * t.ioi + 120) {
           phase = 'tap';
-          ctx.hint(`À toi : tape ${t.taps} fois au même tempo.`);
+          ctx.hint(`À toi : touche l’écran ${t.taps} fois au même tempo.`);
         }
         const tapOn = now - lastTap < 110;
         ctx.board.clear();

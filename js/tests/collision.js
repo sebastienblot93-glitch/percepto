@@ -45,13 +45,13 @@ export default {
   },
 
   run(ctx, t) {
-    ctx.hint('Tape au moment du choc.');
+    ctx.hint('Touche l’écran n’importe où au moment du choc.');
     return new Promise((resolve) => {
       let t0 = null;
       let tapAt = null;
       ctx.taps((now) => {
         if (t0 !== null && tapAt === null) tapAt = now - t0;
-      }, 'Maintenant');
+      });
       ctx.animate((el, now) => {
         if (t0 === null) t0 = now;
         const ms = now - t0;

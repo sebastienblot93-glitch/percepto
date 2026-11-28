@@ -25,8 +25,10 @@ export default {
     await ctx.wait(t.flash);
     ctx.board.clear();
     ctx.hint('Combien de points as-tu vus ?');
-    const s = ctx.slider({ min: 10, max: 200, value: t.start, label: 'Nombre de points', format: (v) => `${v} points` });
-    await ctx.waitButton('Valider');
+    const s = ctx.slider({ min: 10, max: 200, label: 'Nombre de points', format: (v) => `${v} points` });
+    const btn = ctx.button('Valider', { disabled: true });
+    s.onFirst(() => (btn.disabled = false));
+    await ctx.clicked(btn);
     return s.value;
   },
 

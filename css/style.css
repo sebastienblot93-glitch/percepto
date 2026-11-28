@@ -568,3 +568,12 @@ main {
 .pill.s-b { background: var(--moyen); }
 .pill.s-c { background: var(--faible); }
 .pill.s-d { background: var(--mauvais); }
+
+/* Curseur vide tant que le joueur n'y a pas touché */
+.slider.untouched output { color: var(--encre-2); font-size: 20px; font-weight: 700; }
+.slider.untouched input::-webkit-slider-thumb { opacity: 0; }
+.slider.untouched input::-moz-range-thumb { opacity: 0; }
+
+/* Pendant les tests à frappe, toute la page réagit au toucher */
+body.tap-anywhere { cursor: pointer; touch-action: manipulation; }
+body.tap-anywhere main { -webkit-user-select: none; user-select: none; }

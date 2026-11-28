@@ -327,28 +327,32 @@ export default {
   async run(ctx, t) {
     const g = ctx.g;
     const layer = prerender(t, ctx.board);
-    let y = yOf(t.start);
+    let y = null;
     const draw = () => {
       ctx.board.clear();
       drawBoard(g, t);
       g.drawImage(layer, 0, 0, 1000, 1000);
-      guide(g, t, y, C.toi, [16, 12]);
-      drawKnife(g, CX + radius(t, hOf(y)) + 40, y);
+      if (y !== null) {
+        guide(g, t, y, C.toi, [16, 12]);
+        drawKnife(g, CX + radius(t, hOf(y)) + 40, y);
+      }
       text(g, `${t.target} %`, 60, 70, { size: 46, color: C.blanc, align: 'left' });
       text(g, 'à couper', 60, 112, { size: 24, color: C.trait, align: 'left', weight: 400 });
     };
     draw();
-    ctx.hint('Fais glisser de haut en bas pour placer le couteau, puis coupe.');
+    ctx.hint('Touche l’ananas à la hauteur où couper, ajuste en glissant, puis coupe.');
+    const btn = ctx.button('Couper', { disabled: true });
     const set = (v) => {
       y = clamp(v, YT + 8, YB - 8);
+      btn.disabled = false;
       draw();
     };
     ctx.pointer({ down: (p) => set(p.y), move: (p, active) => active && set(p.y) });
     ctx.keys((e) => {
-      if (e.key === 'ArrowUp') set(y - 2), e.preventDefault();
-      if (e.key === 'ArrowDown') set(y + 2), e.preventDefault();
+      if (e.key === 'ArrowUp') set((y ?? yOf(0.5)) - 2), e.preventDefault();
+      if (e.key === 'ArrowDown') set((y ?? yOf(0.5)) + 2), e.preventDefault();
     });
-    await ctx.waitButton('Couper');
+    await ctx.clicked(btn);
     ctx.clearControls();
     ctx.hint('');
 

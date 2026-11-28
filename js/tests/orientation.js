@@ -42,14 +42,14 @@ export default {
     await ctx.wait(900);
     for (const l of t.lines) seg(g, l.x, l.y, l.o, 38, C.blanc, 7);
     await ctx.wait(t.flash);
-    let o = t.start;
+    let o = null;
     const draw = () => {
       ctx.board.clear();
-      seg(g, 500, 500, o, 320, C.toi, 8);
+      if (o !== null) seg(g, 500, 500, o, 320, C.toi, 8);
       circle(g, 500, 500, 10, C.blanc);
     };
     draw();
-    ctx.hint('Fais glisser pour incliner le trait (flèches ← → pour affiner).');
+    ctx.hint('Touche le plateau pour tracer l’inclinaison moyenne, puis ajuste en glissant.');
     const btn = ctx.button('Valider', { disabled: true });
     const set = (v) => {
       o = ((v % 180) + 180) % 180;
@@ -58,8 +58,8 @@ export default {
     };
     ctx.pointer({ down: (p) => set(angleOf(p)), move: (p, active) => active && set(angleOf(p)) });
     ctx.keys((e) => {
-      if (e.key === 'ArrowLeft') set(o + 0.5), e.preventDefault();
-      if (e.key === 'ArrowRight') set(o - 0.5), e.preventDefault();
+      if (e.key === 'ArrowLeft') set((o ?? 90) + 0.5), e.preventDefault();
+      if (e.key === 'ArrowRight') set((o ?? 90) - 0.5), e.preventDefault();
     });
     await ctx.clicked(btn);
     return o;
