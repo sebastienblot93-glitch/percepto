@@ -875,3 +875,33 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 .po-total { font: 800 28px var(--display); color: #f3f5f8; font-variant-numeric: tabular-nums; }
 .podium li:first-child .po-pos { color: var(--verite); }
 .cmp-them small { font-weight: 400; color: var(--encre-2); }
+
+/* ---------- Curseurs posés dans le plateau ---------- */
+.board-wrap { position: relative; }
+.board-ui {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 3%;
+  display: grid;
+  gap: 4px;
+  padding: 8px 14px 10px;
+  border-radius: 16px;
+  background: rgba(12, 18, 30, 0.8);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #f3f5f8;
+}
+.board-ui[hidden] { display: none; }
+.board-ui .slider { gap: 2px; }
+.board-ui .slider output { font-size: 19px; color: #f3f5f8; }
+.board-ui .slider.untouched output { font-size: 15px; color: #c9d1dc; }
+.board-ui .slider input { margin: 0; }
+.board-ui .slider input::-webkit-slider-runnable-track { background: rgba(255, 255, 255, 0.18); box-shadow: none; }
+.board-ui .slider input::-moz-range-track { background: rgba(255, 255, 255, 0.18); }
+.board-ui .slider input::-webkit-slider-thumb { border-color: #f3f5f8; }
+.board-ui .slider input::-moz-range-thumb { border-color: #f3f5f8; }
+.board-ui .slider-ends { font-size: 12px; color: #c9d1dc; }
+.board-ui .color-sliders { gap: 4px; }
+.board-ui .color-slider { grid-template-columns: 6.6em 1fr; align-items: center; gap: 8px; }
+.board-ui .color-slider span { font-size: 13px; color: #f3f5f8; }

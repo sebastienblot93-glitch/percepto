@@ -23,7 +23,7 @@ export function buildStage(root, { total = 1 } = {}) {
         <h1 class="stage-name"></h1>
         <p class="stage-brief"></p>
       </div>
-      <div class="board-wrap"><canvas class="board" role="img" tabindex="0" aria-label="Plateau de test"></canvas></div>
+      <div class="board-wrap"><canvas class="board" role="img" tabindex="0" aria-label="Plateau de test"></canvas><div class="board-ui" hidden></div></div>
       <p class="hint" aria-live="polite"></p>
       <div class="controls"></div>
     </section>`;
@@ -40,6 +40,7 @@ export function buildStage(root, { total = 1 } = {}) {
     canvas: q('.board'),
     hint: q('.hint'),
     controls: q('.controls'),
+    boardUi: q('.board-ui'),
   };
   stage.board = createBoard(stage.canvas);
   if (total > 1) stage.progress.innerHTML = Array.from({ length: total }, () => '<li></li>').join('');
@@ -76,6 +77,14 @@ function makeCtx(stage, rng, level, signal) {
     },
     clearControls() {
       stage.controls.replaceChildren();
+      stage.boardUi.replaceChildren();
+      stage.boardUi.hidden = true;
+    },
+    // Bande de réglage posée en bas du plateau (curseurs).
+    boardUi(el) {
+      stage.boardUi.append(el);
+      stage.boardUi.hidden = false;
+      return el;
     },
     wait(ms) {
       return race(
@@ -150,7 +159,7 @@ function makeCtx(stage, rng, level, signal) {
       };
       input.addEventListener('input', upd);
       wrap.append(out, input);
-      stage.controls.append(wrap);
+      ctx.boardUi(wrap);
       return {
         el: input,
         get value() {

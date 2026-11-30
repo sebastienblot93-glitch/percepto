@@ -82,12 +82,12 @@ function empty(g) {
   g.save();
   g.setLineDash([18, 14]);
   g.beginPath();
-  g.roundRect(150, 150, 700, 700, 36);
+  g.roundRect(200, 40, 600, 560, 36);
   g.strokeStyle = C.dim;
   g.lineWidth = 5;
   g.stroke();
   g.restore();
-  text(g, '?', 500, 500, { size: 120, color: C.dim });
+  text(g, '?', 500, 320, { size: 120, color: C.dim });
 }
 
 /* ---------- Curseurs à piste colorée ---------- */
@@ -161,7 +161,7 @@ export default {
       lum.track(`linear-gradient(90deg, hsl(${c.h} ${c.s}% 0%), hsl(${c.h} ${c.s}% 50%), hsl(${c.h} ${c.s}% 100%))`);
       if (touched) {
         ctx.board.clear();
-        swatch(g, 150, 150, 700, 700, css(c));
+        swatch(g, 200, 40, 600, 560, css(c));
       }
     };
     const onInput = () => {
@@ -173,7 +173,7 @@ export default {
     const sat = colorSlider(ctx, 'Saturation', 100, onInput);
     const lum = colorSlider(ctx, 'Luminosité', 100, onInput);
     box.append(hue.wrap, sat.wrap, lum.wrap);
-    ctx.stage.controls.append(box);
+    ctx.boardUi(box);
     // pistes neutres et vives tant que rien n'est touché
     hue.track(`linear-gradient(90deg, ${[0, 60, 120, 180, 240, 300, 360].map((x) => `hsl(${x} 80% 55%)`).join(', ')})`);
     sat.track('linear-gradient(90deg, hsl(0 0% 55%), hsl(0 0% 75%))');

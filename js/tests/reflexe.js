@@ -62,9 +62,9 @@ export default {
     });
   },
 
-  error: (a) => Math.max(0, mean(a) - 200),
+  error: (a) => Math.max(0, mean(a) - 150),
   gapText: (a) => `Temps de réaction moyen : ${fmt(mean(a))} ms.`,
-  describe: (t, a) => `Tes essais : ${a.map((x) => fmt(x)).join(', ')} ms. Moins de 200 ms vaut 100.`,
+  describe: (t, a) => `Tes essais : ${a.map((x) => fmt(x)).join(', ')} ms. 150 ms ou moins vaut 100.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

@@ -26,8 +26,8 @@ function scene(ctx, t, r) {
   circle(g, xRef, CY, t.ref, DISC);
   if (r === null) circle(g, xYou, CY, 9, C.trait);
   else circle(g, xYou, CY, r, C.toi);
-  text(g, 'modèle', xRef, 840, { size: 28, color: C.trait, weight: 400 });
-  text(g, 'le tien', xYou, 840, { size: 28, color: C.trait, weight: 400 });
+  text(g, 'modèle', xRef, 120, { size: 28, color: C.trait, weight: 400 });
+  text(g, 'le tien', xYou, 120, { size: 28, color: C.trait, weight: 400 });
 }
 
 export default {
