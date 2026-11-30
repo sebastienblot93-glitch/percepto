@@ -52,6 +52,7 @@ export const joinRoom = (code, nom) => call('/api/salle/rejoindre', { body: { co
 export const pollRoom = (code, v, signal) => call(`/api/salle?code=${encodeURIComponent(code)}&pid=${pid()}&v=${v}`, { timeout: 40000, signal });
 export const duelAnswer = (code, manche, i, res) =>
   call('/api/salle/reponse', {
-    body: { code, pid: pid(), manche, i, testId: res.testId, score: res.score, answer: res.answer, gap: res.gap, detail: res.detail },
+    body: { code, pid: pid(), manche, i, testId: res.testId, score: res.score, answer: res.answer, gap: res.gap },
   });
 export const rematch = (code) => call('/api/salle/revanche', { body: { code, pid: pid() } });
+export const launchRoom = (code) => call('/api/salle/lancer', { body: { code, pid: pid() } });

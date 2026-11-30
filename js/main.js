@@ -161,7 +161,7 @@ function home() {
         <li><strong>Fie-toi à ton œil.</strong> Estimer un nuage de points, arrêter un verre à moitié plein, deviner où retombe une balle : tout se fait au jugé, sans rien mesurer.</li>
         <li><strong>Découvre l’écart.</strong> La bonne réponse s’affiche à côté de la tienne, avec une note sur 100. Dans le défi du jour, tu vois aussi où ont répondu les autres joueurs.</li>
       </ol>
-      <p class="measures-note">Dix jeux par jour, les mêmes pour tout le monde, et des illusions d’optique chaque dimanche. Tu peux aussi affronter un ami en duel, t’entraîner, ou mesurer ta limite en mode Seuil.</p>
+      <p class="measures-note">Dix jeux par jour, les mêmes pour tout le monde, et des illusions d’optique chaque dimanche. Tu peux aussi jouer à plusieurs en multijoueur, t’entraîner, ou mesurer ta limite en mode Seuil.</p>
     </section>`;
 }
 
@@ -658,31 +658,34 @@ function practiceTest(id, signal) {
   start();
 }
 
-/* ---------- Duel en direct ---------- */
+/* ---------- Multijoueur (salle avec un code, de 2 à 8 joueurs) ---------- */
 
-const ADV_COLOR = '#FF8FB1';
-const duelLink = (code) => `${location.origin}${location.pathname}#/duel/${code}`;
+// Couleurs des autres joueurs (toi : bleu, comme partout ailleurs).
+const PLAYER_COLORS = ['#FF8FB1', '#FFB35C', '#7BE0A0', '#C59BFF', '#F5E06B', '#FF7A7A', '#8FD3FF', '#E6A6FF'];
+const pColor = (p) => (p.moi ? '#58C6E6' : PLAYER_COLORS[p.k % PLAYER_COLORS.length]);
+const roomLink = (code) => `${location.origin}${location.pathname}#/duel/${code}`;
+const rankWord = (r) => (r === 1 ? '1er' : `${r}e`);
 
 function duelHome(signal, code = '') {
   if (!api.online()) {
-    app.innerHTML = '<section class="page"><h1>Duel</h1><p class="lede">Le duel a besoin du serveur, qui n’est pas activé sur ce site.</p></section>';
+    app.innerHTML = '<section class="page"><h1>Multijoueur</h1><p class="lede">Le multijoueur a besoin du serveur, qui n’est pas activé sur ce site.</p></section>';
     return;
   }
   app.innerHTML = `
     <section class="page duel-home">
-      <h1>Duel</h1>
-      <p class="lede">Joue les mêmes 10 jeux qu’un ami, en même temps. Après chaque jeu, tu vois ta réponse et la sienne, puis vous passez au suivant ensemble.</p>
-      <label class="duel-label" for="duel-nom">Ton nom pour ce duel</label>
+      <h1>Multijoueur</h1>
+      <p class="lede">De 2 à 8 joueurs, les mêmes 10 jeux en même temps. Après chaque jeu, vous voyez les réponses de tout le monde et le classement du jeu, puis vous passez au suivant ensemble.</p>
+      <label class="duel-label" for="duel-nom">Ton nom pour la partie</label>
       <input class="duel-input" id="duel-nom" maxlength="20" autocomplete="nickname" placeholder="2 à 20 caractères" value="${esc(store.pseudo())}">
       <div class="duel-choices">
         <section class="duel-card">
           <h2>Créer une salle</h2>
-          <p>Tu reçois un code à donner à ton adversaire.</p>
+          <p>Tu reçois un code à donner aux autres joueurs. Tu lances la partie quand tout le monde est là.</p>
           <button class="btn btn-primary" type="button" id="duel-create">Créer une salle</button>
         </section>
         <section class="duel-card">
           <h2>Rejoindre une salle</h2>
-          <p>Entre le code que ton adversaire t’a donné.</p>
+          <p>Entre le code que l’on t’a donné.</p>
           <form id="duel-join" class="duel-join">
             <input class="duel-input duel-code" id="duel-code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="CODE" value="${esc(code)}" aria-label="Code de la salle">
             <button class="btn ${code ? 'btn-primary' : ''}" type="submit">Rejoindre</button>
@@ -708,7 +711,7 @@ function duelHome(signal, code = '') {
     busy(true);
     st.textContent = 'Création de la salle… (si le serveur dormait, cela peut prendre une minute)';
     try {
-      duelLobby(await api.createRoom(nom), signal);
+      duelLobby(watchRoom(await api.createRoom(nom), signal), signal);
     } catch (e) {
       busy(false);
       st.textContent = e.message || 'Création impossible, réessaie.';
@@ -723,7 +726,7 @@ function duelHome(signal, code = '') {
     busy(true);
     st.textContent = 'Connexion à la salle…';
     try {
-      duelLobby(await api.joinRoom(c, nom), signal);
+      duelLobby(watchRoom(await api.joinRoom(c, nom), signal), signal);
     } catch (err) {
       busy(false);
       st.textContent = err.message || 'Impossible de rejoindre cette salle.';
@@ -742,7 +745,7 @@ function watchRoom(first, signal) {
       try {
         const v = await api.pollRoom(view.code, view.v, signal);
         error = null;
-        view = v;
+        if (v.v >= view.v) view = v;
       } catch (e) {
         if (signal.aborted) return;
         error = e;
@@ -772,88 +775,162 @@ function watchRoom(first, signal) {
   };
 }
 
-function duelLobby(first, signal) {
-  const room = watchRoom(first, signal);
-  const link = duelLink(first.code);
+const meIn = (v) => v.joueurs.find((p) => p.moi);
+const others = (v) => v.joueurs.filter((p) => !p.moi);
+
+function playerChip(p, extra = '') {
+  return `<li class="pl${p.absent ? ' away' : ''}"><span class="pl-dot" style="background:${pColor(p)}"></span><span class="pl-name">${esc(p.nom)}${p.moi ? ' <em>(toi)</em>' : ''}${p.hote ? ' <small>hôte</small>' : ''}</span>${extra}</li>`;
+}
+
+// Salle d'attente : avant la première manche et entre deux manches.
+function duelLobby(room, signal) {
+  const code = room.view.code;
   app.innerHTML = `
     <section class="page duel-lobby">
-      <p class="today-label">Duel</p>
-      <h1>Ta salle est prête</h1>
-      <p class="duel-code-big" aria-label="Code de la salle">${esc(first.code)}</p>
-      <p class="lede">Donne ce code à ton adversaire (menu Duel, puis Rejoindre), ou envoie-lui directement le lien.</p>
-      <div class="share-row"><button class="btn btn-primary" type="button" id="invite">Envoyer le lien</button><span class="share-status" aria-live="polite"></span></div>
-      <p class="duel-wait" aria-live="polite">En attente de ton adversaire…</p>
+      <p class="today-label">Multijoueur, manche ${room.view.manche}</p>
+      <h1>Salle d’attente</h1>
+      <p class="duel-code-big" aria-label="Code de la salle">${esc(code)}</p>
+      <p class="lede">Donne ce code aux autres joueurs (menu Multijoueur, puis Rejoindre), ou envoie-leur le lien.</p>
+      <div class="share-row"><button class="btn" type="button" id="invite">Envoyer le lien</button><span class="share-status" aria-live="polite"></span></div>
+      <h2 class="pl-title">Joueurs</h2>
+      <ul class="pl-list" id="pl-list"></ul>
+      <div class="actions" id="lobby-actions"></div>
+      <p class="duel-status" aria-live="polite"></p>
     </section>`;
-  if (first.adv) app.querySelector('.duel-lobby h1').textContent = `Salle ${first.code}`;
   document.getElementById('invite').onclick = async () => {
-    const how = await share(`Duel Percepto : rejoins-moi avec le code ${first.code}\n${link}`);
+    const how = await share(`Partie Percepto : rejoins-nous avec le code ${code}\n${roomLink(code)}`);
     app.querySelector('.share-status').textContent = how === 'partagé' ? 'Envoyé.' : how === 'copié' ? 'Lien copié.' : '';
   };
+  const st = app.querySelector('.duel-status');
   let started = false;
+  let known = 1;
   const off = room.on((v, err) => {
-    if (started) return;
-    const w = app.querySelector('.duel-wait');
+    if (started || !document.getElementById('pl-list')) return;
     if (err && (err.status === 404 || err.status === 403)) {
-      if (w) w.textContent = err.message;
+      st.textContent = err.message;
       return;
     }
-    if (v.adv && w) {
+    if (v.lancee) {
       started = true;
       off();
-      w.innerHTML = `<strong>${esc(v.adv.nom)}</strong> est là ! Le duel commence…`;
+      st.textContent = 'C’est parti !';
       chime(1);
-      setTimeout(() => !signal.aborted && duelPlay(room, signal), 1800);
+      setTimeout(() => !signal.aborted && duelPlay(room, signal), 900);
+      return;
+    }
+    const present = v.joueurs.filter((p) => !p.absent);
+    if (present.length > known) chime(present.length);
+    known = present.length;
+    document.getElementById('pl-list').innerHTML = v.joueurs.map((p) => playerChip(p, p.absent ? '<span class="pl-state">parti</span>' : '')).join('');
+    const me = meIn(v);
+    const act = document.getElementById('lobby-actions');
+    if (me?.hote) {
+      act.innerHTML = `<button class="btn btn-primary btn-big" type="button" id="launch" ${present.length < 2 ? 'disabled' : ''}>Lancer la partie (${present.length} joueur${present.length > 1 ? 's' : ''})</button>`;
+      st.textContent = present.length < 2 ? 'En attente d’au moins un autre joueur…' : `Tu peux lancer quand tout le monde est là (${v.max} joueurs au plus).`;
+      document.getElementById('launch').onclick = async (e) => {
+        e.target.disabled = true;
+        try {
+          room.set(await api.launchRoom(code));
+        } catch (err2) {
+          e.target.disabled = false;
+          st.textContent = err2.message || 'Lancement impossible.';
+        }
+      };
+    } else {
+      const host = v.joueurs.find((p) => p.hote);
+      act.innerHTML = '';
+      st.innerHTML = `En attente que <strong>${esc(host?.nom || 'l’hôte')}</strong> lance la partie <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>`;
     }
   });
+}
+
+// Classement d'un jeu : toi + les autres qui ont déjà répondu.
+function gameRows(v, i, res) {
+  const rep = v.reponses?.[i];
+  const rows = [{ p: meIn(v), score: res.score, gap: res.gap, answer: res.answer }];
+  for (const o of rep?.autres || []) {
+    const p = v.joueurs.find((j) => j.k === o.k);
+    if (p) rows.push({ p, score: o.score, gap: o.gap, answer: o.answer });
+  }
+  return rows.sort((a, b) => b.score - a.score);
 }
 
 function duelPanel(room, parent, i, res, test, truth, answer, stage) {
   const box = document.createElement('section');
   box.className = 'duel-panel';
   parent.append(box);
-  const advName = () => room.view.adv?.nom || 'Ton adversaire';
-  const paint = (which, theirs) => {
+  let shown = 'moi';
+  const paint = (row) => {
     const ctx = { g: stage.board.g, board: stage.board };
     stage.board.clear();
-    if (which === 'adv') drawAs(advName(), ADV_COLOR, () => test.reveal(ctx, truth, theirs.answer));
-    else test.reveal(ctx, truth, answer);
+    if (row.p.moi) test.reveal(ctx, truth, answer);
+    else drawAs(row.p.nom, pColor(row.p), () => test.reveal(ctx, truth, row.answer));
   };
+  const t0 = Date.now();
   return new Promise((resolve) => {
-    const off = room.on((v) => {
-      const theirs = v.reponses?.[i]?.adv;
-      if (!theirs) {
-        const faits = v.adv?.faits ?? 0;
-        box.innerHTML = v.adv?.absent
-          ? `<p class="duel-wait">${esc(advName())} ne répond plus depuis un moment.</p><a class="btn" href="#/duel">Quitter le duel</a>`
-          : `<p class="duel-wait">En attente de <strong>${esc(advName())}</strong>… <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
-             <p class="duel-sub">${faits > i ? 'Sa réponse arrive.' : `${esc(advName())} en est au jeu ${Math.min(faits + 1, 10)} sur 10.`}</p>`;
-        return;
-      }
-      off();
-      const me = res.score;
-      const them = theirs.score;
-      const verdict = me > them ? 'Tu gagnes ce jeu !' : me < them ? `${esc(advName())} gagne ce jeu.` : 'Égalité sur ce jeu.';
-      box.innerHTML = `
-        <p class="duel-verdict ${me > them ? 'win' : me < them ? 'lose' : ''}">${verdict}</p>
-        <div class="duel-scores">
-          <div class="ds ds-me"><span class="ds-who">Toi</span><span class="ds-n">${me}</span><span class="ds-gap">${esc(res.gap)}</span></div>
-          <div class="ds ds-adv"><span class="ds-who">${esc(advName())}</span><span class="ds-n">${them}</span><span class="ds-gap">${esc(theirs.gap)}</span></div>
-        </div>
-        <div class="duel-toggle" role="group" aria-label="Réponse affichée sur le plateau">
-          <button type="button" data-w="me" aria-pressed="false">Ma réponse</button>
-          <button type="button" data-w="adv" aria-pressed="true">Réponse de ${esc(advName())}</button>
-        </div>`;
-      const btns = [...box.querySelectorAll('.duel-toggle button')];
-      const show = (w) => {
-        btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
-        paint(w, theirs);
-      };
-      btns.forEach((b) => (b.onclick = () => show(b.dataset.w)));
-      // La réponse de l'adversaire s'affiche d'elle-même : la tienne était déjà là.
-      show('adv');
-      if (me > them) chime(me);
+    let finished = false;
+    let skipTimer = null;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(skipTimer);
       resolve();
+    };
+    const render = (v) => {
+      const rows = gameRows(v, i, res);
+      const answered = new Set(rows.map((r) => r.p.k));
+      const waiting = others(v).filter((p) => !answered.has(p.k) && !p.absent);
+      // classement avec ex æquo : même place pour un même score
+      const place = (sc) => 1 + rows.filter((r) => r.score > sc).length;
+      const myRank = place(res.score);
+      const head = waiting.length
+        ? `<p class="duel-wait">En attente de ${waiting.map((p) => `<strong>${esc(p.nom)}</strong>`).join(', ')} <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`
+        : `<p class="duel-verdict ${myRank === 1 ? 'win' : ''}">${myRank === 1 ? (rows.filter((r) => r.score === res.score).length > 1 ? 'Ex æquo en tête !' : 'Tu gagnes ce jeu !') : `Tu es ${rankWord(myRank)} sur ${rows.length} sur ce jeu.`}</p>`;
+      box.innerHTML = `
+        ${head}
+        <ol class="gl">${rows
+          .map(
+            (r) => `<li class="gl-row${r.p.moi ? ' me' : ''}">
+              <span class="gl-pos">${place(r.score)}</span>
+              <span class="pl-dot" style="background:${pColor(r.p)}"></span>
+              <span class="gl-name">${r.p.moi ? 'Toi' : esc(r.p.nom)}<small>${esc(r.gap)}</small></span>
+              <span class="gl-n">${r.score}</span>
+            </li>`,
+          )
+          .join('')}
+          ${waiting.map((p) => `<li class="gl-row gl-wait"><span class="gl-pos">·</span><span class="pl-dot" style="background:${pColor(p)}"></span><span class="gl-name">${esc(p.nom)}<small>joue encore (jeu ${Math.min(p.faits + 1, 10)} sur 10)</small></span><span class="gl-n">…</span></li>`).join('')}
+        </ol>
+        ${
+          rows.length > 1
+            ? `<p class="duel-sub">Voir sur le plateau la réponse de :</p>
+               <div class="duel-toggle" role="group" aria-label="Réponse affichée sur le plateau">${rows
+                 .map((r) => `<button type="button" data-k="${r.p.moi ? 'moi' : r.p.k}" aria-pressed="${String(shown === (r.p.moi ? 'moi' : String(r.p.k)))}"><span class="pl-dot" style="background:${pColor(r.p)}"></span>${r.p.moi ? 'Toi' : esc(r.p.nom)}</button>`)
+                 .join('')}</div>`
+            : ''
+        }
+        ${waiting.length && !finished && Date.now() - t0 > 12000 ? '<button class="btn duel-skip" type="button">Continuer sans attendre</button>' : ''}`;
+      box.querySelectorAll('.duel-toggle button').forEach((btn) => {
+        btn.onclick = () => {
+          shown = btn.dataset.k;
+          const row = rows.find((r) => (r.p.moi ? 'moi' : String(r.p.k)) === shown);
+          if (row) paint(row);
+          box.querySelectorAll('.duel-toggle button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn)));
+        };
+      });
+      const skip = box.querySelector('.duel-skip');
+      if (skip) skip.onclick = finish;
+      if (!waiting.length) {
+        if (!finished && myRank === 1 && rows.length > 1) chime(res.score);
+        finish();
+      }
+    };
+    const off = room.on((v) => {
+      render(v);
+      // on continue d'afficher les réponses en retard tant que le panneau est à l'écran
+      if (!box.isConnected) off();
     });
+    // propose de ne pas attendre un joueur trop lent
+    skipTimer = setTimeout(() => !finished && render(room.view), 12500);
   });
 }
 
@@ -861,6 +938,7 @@ async function duelPlay(room, signal) {
   const first = room.view;
   const set = seedSet(first.seed);
   const manche = first.manche;
+  const n = first.joueurs.length;
   const stage = buildStage(app, { total: set.length });
   const results = [];
   try {
@@ -871,7 +949,7 @@ async function duelPlay(room, signal) {
         index: i,
         total: set.length,
         signal,
-        label: `Duel contre ${esc(room.view.adv?.nom || 'ton adversaire')}, jeu ${i + 1} sur ${set.length}`,
+        label: n === 2 ? `Duel contre ${esc(others(first)[0]?.nom || 'ton adversaire')}, jeu ${i + 1} sur ${set.length}` : `Partie à ${n}, jeu ${i + 1} sur ${set.length}`,
         onResult: (res) => {
           results.push(res);
           store.pushHistory(historyEntry(res, 'duel'));
@@ -883,7 +961,7 @@ async function duelPlay(room, signal) {
           send(5);
         },
         extra: (parent, res, test, { truth, answer, stage: st }) => duelPanel(room, parent, i, res, test, truth, answer, st),
-        nextLabel: i === set.length - 1 ? 'Voir le résultat du duel' : 'Jeu suivant',
+        nextLabel: i === set.length - 1 ? 'Voir le classement' : 'Jeu suivant',
       });
     }
     duelResults(room, set, results, signal);
@@ -893,72 +971,107 @@ async function duelPlay(room, signal) {
 }
 
 function duelResults(room, set, mine, signal) {
-  const v = room.view;
-  const adv = v.adv?.nom || 'Ton adversaire';
-  const theirs = set.map((_, i) => v.reponses?.[i]?.adv?.score ?? 0);
-  const me = mine.reduce((a, r) => a + r.score, 0);
-  const them = theirs.reduce((a, x) => a + x, 0);
-  const wins = mine.filter((r, i) => r.score > theirs[i]).length;
-  const losses = mine.filter((r, i) => r.score < theirs[i]).length;
-  const title = me > them ? 'Victoire !' : me < them ? 'Défaite' : 'Égalité parfaite';
+  const manche = room.view.manche;
   window.scrollTo(0, 0);
   app.innerHTML = `
     <section class="results fresh">
-      <div class="results-card">
-        <p class="results-label">Duel contre ${esc(adv)}, manche ${v.manche}</p>
-        <p class="duel-final"><span class="big" id="total">${me}</span><span class="vs">contre</span><span class="big adv">${them}</span></p>
-        <p class="results-title">${title}</p>
-        <p class="duel-count">${wins} jeu${wins > 1 ? 'x' : ''} gagné${wins > 1 ? 's' : ''}, ${losses} perdu${losses > 1 ? 's' : ''}${10 - wins - losses ? `, ${10 - wins - losses} à égalité` : ''}.</p>
-      </div>
-      <section class="compare">
-        <ol class="cmp"><li class="cmp-row cmp-head"><span class="d-name">Jeu</span><span class="cmp-me">Toi</span><span class="cmp-them">${esc(adv)}</span></li>
-        ${mine
-          .map((r, i) => {
-            const cls = r.score > theirs[i] ? ' win' : r.score < theirs[i] ? ' lose' : ' tie';
-            return `<li class="cmp-row${cls}"><span class="d-name">${esc(REG[r.testId]?.name ?? '')}</span><span class="cmp-me">${r.score}</span><span class="cmp-them">${theirs[i]}</span></li>`;
-          })
-          .join('')}</ol>
-      </section>
-      <div class="actions">
-        <button class="btn btn-primary" type="button" id="rematch">Revanche</button>
-        <a class="btn" href="#/duel">Quitter</a>
-      </div>
+      <div class="results-card" id="duel-card"></div>
+      <section class="compare"><h2>Jeu par jeu</h2><ol class="cmp" id="duel-games"></ol></section>
+      <div class="actions" id="duel-actions"></div>
       <p class="duel-status" aria-live="polite"></p>
     </section>`;
-  if (me > them) {
-    fanfare();
-    confetti(document.getElementById('total'), 120);
-  } else chime(Math.round(me / 10));
-  const btn = document.getElementById('rematch');
   const st = app.querySelector('.duel-status');
-  let asked = false;
+  let celebrated = false;
   let gone = false;
-  const off = room.on((nv) => {
-    if (gone) return;
-    if (nv.manche > v.manche) {
-      gone = true;
-      off();
-      st.textContent = 'Revanche ! Nouvelle manche…';
-      setTimeout(() => !signal.aborted && duelPlay(room, signal), 1200);
-      return;
+  const render = (v) => {
+    // totaux : un jeu sans réponse compte 0
+    const table = v.joueurs.map((p) => ({ p, total: 0, wins: 0, scores: [] }));
+    const byK = new Map(table.map((t) => [t.p.k, t]));
+    set.forEach((_, i) => {
+      const scores = new Map([[meIn(v).k, mine[i]?.score ?? 0]]);
+      for (const o of v.reponses?.[i]?.autres || []) scores.set(o.k, o.score);
+      const best = Math.max(...scores.values());
+      for (const t of table) {
+        const sc = scores.get(t.p.k);
+        t.scores[i] = sc ?? null;
+        t.total += sc ?? 0;
+        if (sc === best && scores.size > 1) t.wins++;
+      }
+    });
+    table.sort((a, b) => b.total - a.total || (a.p.moi ? -1 : b.p.moi ? 1 : 0));
+    const placeOf = (t) => 1 + table.filter((x) => x.total > t.total).length;
+    const myPos = placeOf(table.find((t) => t.p.moi));
+    const stillPlaying = table.filter((t) => !t.p.moi && !t.p.absent && t.p.faits < 10);
+    const solo = table.length === 2;
+    const titleTxt = stillPlaying.length
+      ? 'Partie en cours…'
+      : myPos === 1
+        ? table.filter((t) => t.total === table[0].total).length > 1
+          ? 'Égalité en tête !'
+          : 'Victoire !'
+        : solo
+          ? 'Défaite'
+          : `${rankWord(myPos)} sur ${table.length}`;
+    document.getElementById('duel-card').innerHTML = `
+      <p class="results-label">${solo ? `Duel contre ${esc(others(v)[0]?.nom || '')}` : `Partie à ${table.length}`}, manche ${manche}</p>
+      <p class="results-title">${titleTxt}</p>
+      <ol class="podium">${table
+        .map(
+          (t) => `<li class="${t.p.moi ? 'me' : ''}${t.p.absent ? ' away' : ''}">
+            <span class="po-pos">${placeOf(t)}</span><span class="pl-dot" style="background:${pColor(t.p)}"></span>
+            <span class="po-name">${t.p.moi ? 'Toi' : esc(t.p.nom)}<small>${t.p.faits < 10 && !t.p.moi ? (t.p.absent ? 'parti' : `joue encore (${t.p.faits}/10)`) : `${t.wins} jeu${t.wins > 1 ? 'x' : ''} gagné${t.wins > 1 ? 's' : ''}`}</small></span>
+            <span class="po-total">${t.total}</span>
+          </li>`,
+        )
+        .join('')}</ol>`;
+    document.getElementById('duel-games').innerHTML =
+      `<li class="cmp-row cmp-head"><span class="d-name">Jeu</span><span class="cmp-me">Toi</span><span class="cmp-them">Meilleur</span></li>` +
+      set
+        .map((it, i) => {
+          const ranked = table.filter((t) => t.scores[i] !== null).sort((a, b) => b.scores[i] - a.scores[i]);
+          const top = ranked[0];
+          const meS = mine[i]?.score ?? 0;
+          const cls = top && top.p.moi ? ' win' : top && top.scores[i] > meS ? ' lose' : ' tie';
+          return `<li class="cmp-row${cls}"><span class="d-name">${esc(REG[it.testId]?.name ?? '')}</span><span class="cmp-me">${meS}</span><span class="cmp-them">${top && !top.p.moi ? `${top.scores[i]} <small>${esc(top.p.nom)}</small>` : top ? 'toi' : '–'}</span></li>`;
+        })
+        .join('');
+    if (!stillPlaying.length && !celebrated) {
+      celebrated = true;
+      if (myPos === 1) {
+        fanfare();
+        confetti(app.querySelector('.results-title'), 120);
+      } else chime(Math.round((table.find((t) => t.p.moi)?.total ?? 0) / 10));
     }
-    if (nv.revanche && !asked) {
-      st.innerHTML = `<strong>${esc(adv)}</strong> propose une revanche.`;
-      btn.textContent = 'Accepter la revanche';
-    }
-  });
-  btn.onclick = async () => {
-    btn.disabled = true;
-    asked = true;
-    try {
-      const nv = await api.rematch(v.code);
-      room.set(nv);
-      if (nv.manche === v.manche) st.textContent = `En attente de ${adv} pour la revanche…`;
-    } catch (e) {
-      btn.disabled = false;
-      st.textContent = e.message || 'Revanche impossible.';
+    const me = meIn(v);
+    const act = document.getElementById('duel-actions');
+    if (me?.hote) {
+      act.innerHTML = `<button class="btn btn-primary" type="button" id="rematch" ${stillPlaying.length ? 'disabled' : ''}>Nouvelle manche</button><a class="btn" href="#/duel">Quitter</a>`;
+      st.textContent = stillPlaying.length ? `Attends que tout le monde ait fini pour lancer une nouvelle manche.` : 'Une nouvelle manche ramène tout le monde dans la salle (et d’autres joueurs peuvent entrer).';
+      document.getElementById('rematch').onclick = async (e) => {
+        e.target.disabled = true;
+        try {
+          room.set(await api.rematch(v.code));
+        } catch (err) {
+          e.target.disabled = false;
+          st.textContent = err.message || 'Nouvelle manche impossible.';
+        }
+      };
+    } else {
+      const host = v.joueurs.find((p) => p.hote);
+      act.innerHTML = '<a class="btn" href="#/duel">Quitter</a>';
+      st.innerHTML = `${esc(host?.nom || 'L’hôte')} peut lancer une nouvelle manche.`;
     }
   };
+  const off = room.on((v) => {
+    if (gone) return;
+    if (v.manche > manche) {
+      gone = true;
+      off();
+      duelLobby(room, signal);
+      return;
+    }
+    render(v);
+  });
 }
 
 /* ---------- Mode Seuil ---------- */

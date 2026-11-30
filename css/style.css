@@ -839,3 +839,39 @@ body.tap-anywhere main { -webkit-user-select: none; user-select: none; }
 .duel-final .vs { font: 700 18px var(--display); color: #aeb8c6; }
 .duel-final .adv { color: #ff8fb1; }
 .duel-count { margin: 6px 0 0; color: #d3dae4; }
+
+/* ---------- Multijoueur : joueurs, classement par jeu, podium ---------- */
+.pl-title { margin: 26px 0 8px; font-size: 20px; }
+.pl-list, .gl, .podium { margin: 0; padding: 0; list-style: none; }
+.pl { display: flex; align-items: center; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--filet); }
+.pl.away { opacity: 0.5; }
+.pl-dot { flex: none; display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.pl-name { flex: 1; font-weight: 700; }
+.pl-name em { font-style: normal; font-weight: 400; color: var(--toi-fonce); }
+.pl-name small { margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--papier-2); font-size: 12px; font-weight: 700; color: var(--encre-2); }
+.pl-state { font-size: 13px; color: var(--encre-2); }
+
+.gl { margin-top: 4px; }
+.gl-row { display: grid; grid-template-columns: 1.4em 12px 1fr auto; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--filet); }
+.gl-row:last-child { border-bottom: 0; }
+.gl-row.me { background: rgba(88, 198, 230, 0.14); border-radius: 10px; }
+.gl-row.gl-wait { color: var(--encre-2); }
+.gl-pos { font-weight: 700; color: var(--encre-2); text-align: center; }
+.gl-name { min-width: 0; font-weight: 700; }
+.gl-name small { display: block; font-weight: 400; font-size: 13px; color: var(--encre-2); }
+.gl-n { font: 800 22px var(--display); font-variant-numeric: tabular-nums; }
+.duel-toggle button { display: inline-flex; align-items: center; gap: 6px; }
+.duel-toggle .pl-dot { width: 9px; height: 9px; }
+.duel-skip { margin-top: 12px; }
+
+.podium { margin-top: 14px; }
+.podium li { display: grid; grid-template-columns: 1.6em 12px 1fr auto; align-items: center; gap: 10px; padding: 9px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.podium li:last-child { border-bottom: 0; }
+.podium li.me { background: rgba(88, 198, 230, 0.16); border-radius: 12px; }
+.podium li.away { opacity: 0.55; }
+.po-pos { font: 800 18px var(--display); color: #aeb8c6; }
+.po-name { min-width: 0; font-weight: 700; color: #f3f5f8; }
+.po-name small { display: block; font-weight: 400; font-size: 13px; color: #aeb8c6; }
+.po-total { font: 800 28px var(--display); color: #f3f5f8; font-variant-numeric: tabular-nums; }
+.podium li:first-child .po-pos { color: var(--verite); }
+.cmp-them small { font-weight: 400; color: var(--encre-2); }

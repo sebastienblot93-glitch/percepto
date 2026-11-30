@@ -143,14 +143,16 @@ const routes = {
   },
 };
 
-/* ---------- Duels (salles en mémoire) ---------- */
-// Une salle vit au plus 3 heures. Elle n'est pas stockée dans Upstash :
-// un redémarrage du serveur (mise à jour) interrompt les duels en cours.
+/* ---------- Salles multijoueur (en mémoire) ---------- */
+// De 2 à 8 joueurs. Une salle vit au plus 3 heures. Elle n'est pas stockée dans Upstash :
+// un redémarrage du serveur (mise à jour) interrompt les parties en cours.
 
 const rooms = new Map();
 const ROOM_TTL = 3 * 3600_000;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ROUND = 10;
+const MAX_PLAYERS = 8;
+const AWAY = 45_000; // sans nouvelles depuis 45 s : joueur parti
 
 const newCode = () => {
   for (;;) {
@@ -160,6 +162,10 @@ const newCode = () => {
   }
 };
 const newSeed = () => `duel:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+const away = (p, now = Date.now()) => now - p.seen > AWAY;
+// L'hôte : le premier joueur encore présent (si l'hôte part, le suivant prend le relais).
+const hostOf = (room) => room.players.find((p) => !away(p)) || room.players[0];
+const done = (room, p) => Object.keys(room.answers[p.pid] || {}).length;
 
 function getRoom(code, pid) {
   const room = rooms.get(String(code || '').toUpperCase());
@@ -172,24 +178,30 @@ function getRoom(code, pid) {
   return room;
 }
 
-// Ce qu'un joueur voit : la réponse de l'adversaire seulement pour les jeux qu'il a lui-même terminés.
+// Ce qu'un joueur voit : les réponses des autres seulement pour les jeux qu'il a lui-même terminés.
 function view(room, pid) {
-  const me = room.players.find((p) => p.pid === pid);
-  const adv = room.players.find((p) => p.pid !== pid);
-  const mine = room.answers[pid] || {};
-  const theirs = adv ? room.answers[adv.pid] || {} : {};
-  const reponses = {};
-  for (const i of Object.keys(mine)) reponses[i] = { moi: mine[i], adv: theirs[i] ?? null };
   const now = Date.now();
+  const host = hostOf(room);
+  const mine = room.answers[pid] || {};
+  const reponses = {};
+  for (const i of Object.keys(mine)) {
+    reponses[i] = {
+      moi: mine[i],
+      autres: room.players
+        .map((p, k) => [p, k])
+        .filter(([p]) => p.pid !== pid && room.answers[p.pid]?.[i])
+        .map(([p, k]) => ({ k, ...room.answers[p.pid][i] })),
+    };
+  }
   return {
     code: room.code,
     seed: room.seed,
     manche: room.round,
+    lancee: room.started,
     v: room.v,
-    moi: me ? { nom: me.nom, faits: Object.keys(mine).length, hote: room.players[0] === me } : null,
-    adv: adv ? { nom: adv.nom, faits: Object.keys(theirs).length, absent: now - adv.seen > 45_000 } : null,
+    max: MAX_PLAYERS,
+    joueurs: room.players.map((p, k) => ({ k, nom: p.nom, faits: done(room, p), absent: away(p, now), moi: p.pid === pid, hote: p === host })),
     reponses,
-    revanche: room.rematch && room.rematch !== pid ? true : false,
   };
 }
 
@@ -204,10 +216,22 @@ function touch(room) {
   }
 }
 
+// Prévient les autres quand quelqu'un s'en va (pour ne pas l'attendre).
+const lastAway = new Map();
 setInterval(() => {
   const now = Date.now();
-  for (const [code, room] of rooms) if (now - room.updated > ROOM_TTL) rooms.delete(code);
-}, 10 * 60_000).unref();
+  for (const [code, room] of rooms) {
+    if (now - room.updated > ROOM_TTL) {
+      rooms.delete(code);
+      continue;
+    }
+    const n = room.players.filter((p) => away(p, now)).length;
+    if (n !== (lastAway.get(code) ?? 0)) {
+      lastAway.set(code, n);
+      touch(room);
+    }
+  }
+}, 5_000).unref();
 
 const roomName = (n) => cleanName(n) || 'Anonyme';
 
@@ -216,7 +240,17 @@ Object.assign(routes, {
     if (!PID_RE.test(b.pid || '')) throw bad('Identifiant invalide');
     if (rooms.size > 2000) throw Object.assign(new Error('Trop de salles ouvertes, réessaie plus tard'), { status: 503 });
     const code = newCode();
-    const room = { code, seed: newSeed(), round: 1, v: 1, players: [{ pid: b.pid, nom: roomName(b.nom), seen: Date.now() }], answers: {}, waiters: [], updated: Date.now(), rematch: null };
+    const room = {
+      code,
+      seed: newSeed(),
+      round: 1,
+      started: false,
+      v: 1,
+      players: [{ pid: b.pid, nom: roomName(b.nom), seen: Date.now() }],
+      answers: {},
+      waiters: [],
+      updated: Date.now(),
+    };
     rooms.set(code, room);
     return view(room, b.pid);
   },
@@ -224,11 +258,28 @@ Object.assign(routes, {
   'POST /api/salle/rejoindre': async (b) => {
     if (!PID_RE.test(b.pid || '')) throw bad('Identifiant invalide');
     const room = getRoom(b.code);
-    if (!room.players.some((p) => p.pid === b.pid)) {
-      if (room.players.length >= 2) throw Object.assign(new Error('Cette salle est déjà complète.'), { status: 409 });
+    const me = room.players.find((p) => p.pid === b.pid);
+    if (me) {
+      me.seen = Date.now();
+      touch(room);
+    } else {
+      if (room.started) throw Object.assign(new Error('La partie a déjà commencé. Attends la prochaine manche.'), { status: 409 });
+      if (room.players.length >= MAX_PLAYERS) throw Object.assign(new Error(`Cette salle est complète (${MAX_PLAYERS} joueurs).`), { status: 409 });
       room.players.push({ pid: b.pid, nom: roomName(b.nom), seen: Date.now() });
       touch(room);
     }
+    return view(room, b.pid);
+  },
+
+  // L'hôte lance la partie quand tout le monde est là.
+  'POST /api/salle/lancer': async (b) => {
+    const room = getRoom(b.code, b.pid);
+    if (hostOf(room).pid !== b.pid) throw Object.assign(new Error('Seul l’hôte peut lancer la partie.'), { status: 403 });
+    // on écarte ceux qui sont partis avant le début
+    room.players = room.players.filter((p) => !away(p) || p.pid === b.pid);
+    if (room.players.length < 2) throw bad('Il faut au moins 2 joueurs.');
+    room.started = true;
+    touch(room);
     return view(room, b.pid);
   },
 
@@ -256,35 +307,30 @@ Object.assign(routes, {
     const room = getRoom(b.code, b.pid);
     const i = b.i;
     const score = Number(b.score);
-    if (room.players.length < 2) throw bad('Ton adversaire n’est pas encore arrivé');
+    if (!room.started) throw bad('La partie n’a pas commencé');
     if (!Number.isInteger(i) || i < 0 || i >= ROUND) throw bad('Numéro de jeu invalide');
     if (b.manche !== room.round) throw bad('Cette manche est terminée');
-    if (seedSet(room.seed)[i]?.testId !== b.testId) throw bad('Ce jeu ne fait pas partie du duel');
+    if (seedSet(room.seed)[i]?.testId !== b.testId) throw bad('Ce jeu ne fait pas partie de la partie');
     if (!Number.isInteger(score) || score < 0 || score > 100) throw bad('Score invalide');
     const mine = (room.answers[b.pid] ||= {});
     if (!mine[i]) {
-      mine[i] = {
-        score,
-        answer: b.answer ?? null,
-        gap: String(b.gap || '').slice(0, 160),
-        detail: String(b.detail || '').slice(0, 240),
-      };
+      mine[i] = { score, answer: b.answer ?? null, gap: String(b.gap || '').slice(0, 160) };
       touch(room);
     }
     return view(room, b.pid);
   },
 
-  // Revanche : il faut que les deux joueurs l'acceptent.
+  // Nouvelle manche (l'hôte) : retour en salle d'attente, de nouveaux joueurs peuvent entrer.
   'POST /api/salle/revanche': async (b) => {
     const room = getRoom(b.code, b.pid);
-    const done = room.players.length === 2 && room.players.every((p) => Object.keys(room.answers[p.pid] || {}).length === ROUND);
-    if (!done) throw bad('La manche n’est pas terminée');
-    if (room.rematch && room.rematch !== b.pid) {
-      room.round++;
-      room.seed = newSeed();
-      room.answers = {};
-      room.rematch = null;
-    } else room.rematch = b.pid;
+    if (hostOf(room).pid !== b.pid) throw Object.assign(new Error('Seul l’hôte peut lancer une nouvelle manche.'), { status: 403 });
+    const pending = room.players.filter((p) => !away(p) && done(room, p) < ROUND);
+    if (room.started && pending.length) throw bad(`Attends que tout le monde ait fini (${pending.map((p) => p.nom).join(', ')}).`);
+    room.round++;
+    room.seed = newSeed();
+    room.answers = {};
+    room.started = false;
+    room.players = room.players.filter((p) => !away(p) || p.pid === b.pid);
     touch(room);
     return view(room, b.pid);
   },
@@ -292,7 +338,8 @@ Object.assign(routes, {
 
 /* ---------- HTTP ---------- */
 
-// Limite simple : 120 requêtes par minute et par adresse.
+// Limite simple par adresse. Large : plusieurs joueurs sur le même Wi-Fi partagent une adresse,
+// et une partie à 8 fait beaucoup d'allers-retours.
 const hits = new Map();
 function limited(ip) {
   const now = Date.now();
@@ -301,7 +348,7 @@ function limited(ip) {
     hits.set(ip, { t: now, n: 1 });
     return false;
   }
-  return ++h.n > 120;
+  return ++h.n > 900;
 }
 setInterval(() => {
   const now = Date.now();
