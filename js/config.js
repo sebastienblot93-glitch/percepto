@@ -64,3 +64,7 @@ export const SURVIE_SEUIL = 50;
 
 // SERVEUR (foule et classement). Laisser vide pour jouer sans serveur.
 export const API = 'https://percepto-api.onrender.com';
+
+// CALIBRAGE AUTOMATIQUE des notes d'après les vraies réponses (voir js/calib.js).
+// En pause tant qu'il y a peu de joueurs : les écarts sont collectés, mais les tolérances restent celles des fichiers.
+export const CALIBRAGE_AUTO = false;

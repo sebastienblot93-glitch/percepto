@@ -38,7 +38,7 @@ export default {
   family: 'Temps',
   tagline: 'Arrêter un chronomètre devenu invisible',
   brief: (t) => `Arrête le chrono à ${t.target},00 s pile.\nIl démarre sous tes yeux puis devient invisible : continue de compter dans ta tête et touche l’écran au bon moment.`,
-  tolerance: 6.5,
+  tolerance: 5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 

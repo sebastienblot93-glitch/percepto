@@ -4,6 +4,7 @@
 // Avec peu de réponses, on reste proche de la tolérance de départ (fichier du jeu).
 import { TESTS } from './tests/index.js';
 import { getCalibration } from './api.js';
+import { CALIBRAGE_AUTO } from './config.js';
 
 const KEY = 'percepto.calib';
 const PRIOR_WEIGHT = 12; // nombre de réponses à partir duquel la mesure pèse autant que le réglage de départ
@@ -30,6 +31,7 @@ function apply(table) {
 
 // Au démarrage : on applique tout de suite le calibrage gardé en mémoire, puis on le met à jour une fois par jour.
 export function initCalibration() {
+  if (!CALIBRAGE_AUTO) return;
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(KEY));

@@ -34,7 +34,7 @@ export default {
   family: 'Espace',
   tagline: 'Tracer un cercle de même surface qu’une forme',
   brief: 'Trace un cercle qui a la même surface que la forme blanche.\nLe cercle est centré sur le point bleu : touche l’endroit où doit passer son bord.',
-  tolerance: 18,
+  tolerance: 11,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'cercle trop petit', pos: 'cercle trop grand', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 

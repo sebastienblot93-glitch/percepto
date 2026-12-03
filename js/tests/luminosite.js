@@ -33,7 +33,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaler la luminosité d’un gris posé sur un autre fond',
   brief: 'Règle ton gris pour qu’il soit aussi clair que le gris modèle.\nLes deux sont posés sur des fonds différents qui trompent l’œil : compare les gris, pas les fonds.',
-  tolerance: 6.5,
+  tolerance: 8.5,
   format: (v) => `${fmt(v, 1)} points de luminosité`,
   labels: { neg: 'trop sombre', pos: 'trop clair', personaNeg: 'Le Ténébreux', personaPos: 'Le Lumineux' },
 

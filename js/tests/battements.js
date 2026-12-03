@@ -7,7 +7,7 @@ export default {
   family: 'Ensemble',
   tagline: 'Estimer le nombre de flashs d’une lumière qui clignote très vite',
   brief: 'Une lumière va clignoter très vite, trop vite pour compter un par un.\nEstime combien de flashs tu as vus.',
-  tolerance: 19,
+  tolerance: 13,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 

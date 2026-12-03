@@ -8,7 +8,7 @@ export default {
   family: 'Temps',
   tagline: 'Reproduire une pause malgré des clignotements trompeurs',
   brief: 'Deux flashs encadrent une pause : mémorise sa durée.\nEnsuite, garde le doigt appuyé exactement aussi longtemps, puis relâche. Pendant l’appui, la lampe clignote pour te tromper.',
-  tolerance: 16,
+  tolerance: 10,
   seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: "L'Impatient", personaPos: 'Le Contemplatif' },

@@ -7,7 +7,7 @@ export default {
   family: 'Ensemble',
   tagline: 'Estimer un nuage de points aperçu un instant',
   brief: 'Un nuage de points va s’afficher un court instant.\nEstime combien il y en a. Tu n’auras pas le temps de les compter un par un.',
-  tolerance: 19,
+  tolerance: 21,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 

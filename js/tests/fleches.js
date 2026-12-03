@@ -38,7 +38,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux traits malgré leurs pointes',
   brief: 'Trace un trait aussi long que le trait blanc, sans compter les pointes.\nTes pointes sont tournées dans l’autre sens : c’est l’illusion de Müller-Lyer, elle va te tromper.',
-  tolerance: 10.5,
+  tolerance: 12,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 

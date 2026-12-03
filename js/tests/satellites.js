@@ -36,7 +36,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux disques malgré leur entourage',
   brief: 'Règle ton disque pour qu’il ait la même taille que le disque orange.\nL’un est entouré de grands cercles, l’autre de petits : c’est l’illusion d’Ebbinghaus.',
-  tolerance: 7.5,
+  tolerance: 6.5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop petit', pos: 'trop grand', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 

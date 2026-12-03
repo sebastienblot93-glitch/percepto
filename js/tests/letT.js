@@ -28,7 +28,7 @@ export default {
     t.vert
       ? 'Trace la barre verticale aussi longue que la barre horizontale.\nLes barres verticales paraissent plus longues qu’elles ne le sont : méfie-toi.'
       : 'Trace la barre horizontale aussi longue que la barre verticale.\nLes barres verticales paraissent plus longues qu’elles ne le sont : méfie-toi.',
-  tolerance: 7.5,
+  tolerance: 8,
   seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },

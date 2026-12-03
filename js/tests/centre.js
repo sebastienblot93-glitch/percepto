@@ -31,7 +31,7 @@ export default {
   family: 'Espace',
   tagline: 'Trouver où une forme tiendrait en équilibre sur un doigt',
   brief: 'Touche le point où cette plaque tiendrait en équilibre sur un doigt.\nImagine-la découpée dans du carton : c’est son centre de gravité.',
-  tolerance: 28,
+  tolerance: 20,
   format: (v) => `${fmt(v)} px`,
   labels: null,
 

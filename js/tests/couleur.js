@@ -114,7 +114,7 @@ export default {
   family: 'Vision',
   tagline: 'Mémoriser une couleur et la recréer',
   brief: 'Mémorise la couleur qui va s’afficher.\nEnsuite, elle disparaît : recrée-la avec trois curseurs (teinte, saturation et luminosité).',
-  tolerance: 11,
+  tolerance: 10,
   format: (v) => `${fmt(v, 1)} unités`,
   // écart de couleur perçu (CIEDE2000) : sous 2, l'œil ne voit presque plus la différence
   gapText: (a, t) => `Écart de couleur : ${fmt(deltaE2000(lab(t.c), lab(a)), 1)} (sous 2, l’œil ne voit presque plus la différence).`,

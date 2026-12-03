@@ -297,7 +297,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Couper une tranche qui fait la bonne part du fruit',
   brief: (t) => `Coupe une tranche qui contient ${t.target} % du fruit.\nLa tranche part du bas de l’ananas. La couronne de feuilles ne compte pas.`,
-  tolerance: 6.5,
+  tolerance: 4.5,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'tranche trop petite', pos: 'tranche trop grosse', personaNeg: 'Le Frugal', personaPos: "L'Affamé" },
 

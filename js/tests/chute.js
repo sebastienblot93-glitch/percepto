@@ -11,7 +11,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant où une balle qui accélère touche le sol',
   brief: 'Une balle va tomber et disparaître derrière un nuage.\nTouche l’écran à l’instant exact où elle touche le sol. Attention : elle accélère en tombant.',
-  tolerance: 112,
+  tolerance: 110,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 

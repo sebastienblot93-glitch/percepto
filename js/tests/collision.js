@@ -14,7 +14,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant d’un choc caché',
   brief: 'Deux disques avancent l’un vers l’autre, puis passent derrière un cache.\nTouche l’écran à l’instant où ils se percutent. Garde bien leur vitesse en tête.',
-  tolerance: 135,
+  tolerance: 110,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 

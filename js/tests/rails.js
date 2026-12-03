@@ -41,7 +41,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux barres malgré la perspective',
   brief: 'Trace une barre aussi longue que la barre blanche.\nTa barre se place au point gris, entre deux rails qui fuient au loin : la perspective va te tromper.',
-  tolerance: 6.5,
+  tolerance: 7.5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop corrigé', pos: 'trompé par la perspective', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 

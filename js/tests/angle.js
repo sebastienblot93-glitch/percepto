@@ -17,7 +17,7 @@ export default {
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
   brief: (t) => `Trace un trait qui forme un angle de ${t.target}° avec le pointillé.\nTourne dans le sens de la petite flèche, c’est-à-dire dans le sens inverse des aiguilles d’une montre.`,
-  tolerance: 8.5,
+  tolerance: 5.5,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },
 
