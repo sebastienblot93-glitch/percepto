@@ -47,8 +47,8 @@ export const getRanking = (date) => call(`/api/classement?date=${date}&pid=${pid
 export const savePseudo = (pseudo) => call('/api/pseudo', { body: { pid: pid(), pseudo } });
 
 // Duel en direct (salle avec un code).
-export const createRoom = (nom) => call('/api/salle', { body: { pid: pid(), nom } });
-export const joinRoom = (code, nom) => call('/api/salle/rejoindre', { body: { code, pid: pid(), nom } });
+export const createRoom = (nom, recent) => call('/api/salle', { body: { pid: pid(), nom, recent } });
+export const joinRoom = (code, nom, recent) => call('/api/salle/rejoindre', { body: { code, pid: pid(), nom, recent } });
 export const pollRoom = (code, v, signal) => call(`/api/salle?code=${encodeURIComponent(code)}&pid=${pid()}&v=${v}`, { timeout: 40000, signal });
 export const duelAnswer = (code, manche, i, res) =>
   call('/api/salle/reponse', {

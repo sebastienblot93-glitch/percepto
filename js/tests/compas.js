@@ -1,5 +1,5 @@
 import { C, circle, line, text, legend } from '../board.js';
-import { polar, fmt } from './util.js';
+import { polar, fmt, pct } from './util.js';
 
 export default {
   id: 'compas',
@@ -7,7 +7,7 @@ export default {
   family: 'Espace',
   tagline: 'Reporter une longueur dans une autre direction',
   brief: 'Trace sur le pointillé un segment aussi long que le segment blanc.\nTon segment part du début du pointillé : touche l’endroit où il doit s’arrêter.',
-  tolerance: 8,
+  tolerance: 5.5,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Prudent', personaPos: 'Le Généreux' },
 
@@ -66,8 +66,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.len) / t.len) * 100,
-  describe: (t, a) =>
-    fmt((a / t.len) * 100) === '100' ? 'Ton segment a exactement la longueur du blanc.' : `Ton segment mesurait ${fmt((a / t.len) * 100)} % du segment blanc.`,
+  describe: (t, a, exact) =>
+    exact ? 'Ton segment a exactement la longueur du blanc.' : `Ton segment mesurait ${pct((a / t.len) * 100)} % du segment blanc.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

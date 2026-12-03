@@ -7,9 +7,9 @@ export default {
   family: 'Ensemble',
   tagline: 'Estimer un nuage de points aperçu un instant',
   brief: 'Un nuage de points va s’afficher un court instant.\nEstime combien il y en a. Tu n’auras pas le temps de les compter un par un.',
-  tolerance: 20,
+  tolerance: 19,
   format: (v) => `${fmt(v)} %`,
-  labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
+  labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
   generate(rng, L) {
     const n = rng.int(Math.round(40 + L * 25), Math.round(70 + L * 50));
@@ -33,7 +33,7 @@ export default {
   },
 
   error: (a, t) => ((a - t.n) / t.n) * 100,
-  describe: (t, a) => (a === t.n ? `Il y avait exactement ${t.n} points.` : `Tu as dit ${a}, il y en avait ${t.n}.`),
+  describe: (t, a, exact) => (exact ? `Il y avait exactement ${t.n} points.` : `Tu as dit ${a}, il y en avait ${t.n}.`),
 
   reveal(ctx, t, a) {
     for (const p of t.pts) circle(ctx.g, p.x, p.y, 11, C.verite);

@@ -22,3 +22,7 @@ export function daySet(key) {
 
 // Série illimitée ou défi entre amis rejoué à partir d'une graine.
 export const seedSet = (seed) => buildSet(seed, TESTS);
+
+// Série imposée (multijoueur) : jeux choisis par le serveur, difficulté croissante.
+export const listSet = (seed, ids) =>
+  ids.map((id, i) => ({ testId: id, level: ids.length > 1 ? i / (ids.length - 1) : 0.5, seed: `${seed}:${i}:${id}` }));

@@ -11,8 +11,8 @@ export default {
   name: 'Le lancer',
   family: 'Physique intuitive',
   tagline: 'Deviner où retombe une balle lancée en l’air',
-  brief: 'Une balle va être lancée en l’air vers l’avant, puis disparaître en plein vol.\nDevine où elle retombe : touche le sol à l’endroit de l’atterrissage, ajuste en glissant, puis valide.',
-  tolerance: 40,
+  brief: 'Une balle va être lancée en cloche, puis disparaître en plein vol.\nDevine où elle retombe : touche le sol à cet endroit, ajuste en glissant, puis valide.',
+  tolerance: 45,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Prudent', personaPos: 'Le Lanceur' },
 
@@ -104,11 +104,11 @@ export default {
   },
 
   error: (a, t) => a - t.land,
-  describe: (t, a) => {
+  describe: (t, a, exact) => {
     const d = Math.abs(a - t.land);
-    return fmt(d) === '0'
+    return exact
       ? 'Ton repère est pile au point d’atterrissage.'
-      : `La balle a atterri ${fmt(d)} px ${a < t.land ? 'après' : 'avant'} ton repère.`;
+      : `La balle est retombée ${fmt(d)} px ${a < t.land ? 'plus loin' : 'plus près'} que ton repère.`;
   },
 
   reveal(ctx, t, a) {

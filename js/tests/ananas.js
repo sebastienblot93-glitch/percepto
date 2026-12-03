@@ -297,7 +297,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Couper une tranche qui fait la bonne part du fruit',
   brief: (t) => `Coupe une tranche qui contient ${t.target} % du fruit.\nLa tranche part du bas de l’ananas. La couronne de feuilles ne compte pas.`,
-  tolerance: 8,
+  tolerance: 6.5,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'tranche trop petite', pos: 'tranche trop grosse', personaNeg: 'Le Frugal', personaPos: "L'Affamé" },
 
@@ -419,8 +419,8 @@ export default {
   },
 
   error: (a, t) => a - t.target,
-  describe: (t, a) =>
-    fmt(a) === String(t.target) ? `Ta tranche contient exactement ${t.target} % du fruit.` : `Ta tranche contenait ${fmt(a)} % du fruit, la cible était ${t.target} %.`,
+  describe: (t, a, exact) =>
+    exact ? `Ta tranche contient exactement ${t.target} % du fruit.` : `Ta tranche contenait ${fmt(a)} % du fruit, la cible était ${t.target} %.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

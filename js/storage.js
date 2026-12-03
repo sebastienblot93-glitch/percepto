@@ -18,6 +18,7 @@ function load() {
   cache.seuil ??= {};
   cache.defis ??= {};
   cache.me ??= {};
+  cache.multi ??= {};
   if (!cache.me.pid) {
     const a = new Uint8Array(12);
     crypto.getRandomValues(a);
@@ -46,6 +47,14 @@ export const pid = () => load().me.pid;
 export const pseudo = () => load().me.pseudo || '';
 export function setPseudo(p) {
   load().me.pseudo = p;
+  save();
+}
+
+// Multijoueur : quand chaque jeu a été joué pour la dernière fois (pour varier les parties).
+export const multiRecent = () => load().multi;
+export function markMulti(ids) {
+  const now = Date.now();
+  ids.forEach((id) => (load().multi[id] = now));
   save();
 }
 

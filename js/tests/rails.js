@@ -1,5 +1,5 @@
 import { C, line, legend } from '../board.js';
-import { clamp, fmt } from './util.js';
+import { clamp, fmt, pct } from './util.js';
 
 const TOP = 60;
 const BOT = 940;
@@ -41,9 +41,9 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux barres malgré la perspective',
   brief: 'Trace une barre aussi longue que la barre blanche.\nTa barre se place au point gris, entre deux rails qui fuient au loin : la perspective va te tromper.',
-  tolerance: 7,
+  tolerance: 6.5,
   format: (v) => `${fmt(v, 1)} %`,
-  labels: { neg: 'à contre-courant de l’illusion', pos: 'dans le sens de l’illusion', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
+  labels: { neg: 'trop corrigé', pos: 'trompé par la perspective', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 
   generate(rng, L) {
     const ref = rng.float(150, 200);
@@ -72,8 +72,8 @@ export default {
 
   error: (a, t) => (t.upperAdj ? (t.ref - a) / t.ref : (a - t.ref) / t.ref) * 100,
   magnitude: (a, t) => (Math.abs(a - t.ref) / t.ref) * 100,
-  describe: (t, a) =>
-    fmt((a / t.ref) * 100) === '100' ? 'Ta barre a exactement la longueur de la barre blanche.' : `Ta barre mesurait ${fmt((a / t.ref) * 100)} % de la barre blanche.`,
+  describe: (t, a, exact) =>
+    exact ? 'Ta barre a exactement la longueur de la barre blanche.' : `Ta barre mesurait ${pct((a / t.ref) * 100)} % de la barre blanche.`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

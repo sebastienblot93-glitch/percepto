@@ -6,7 +6,8 @@
 //   ALLOWED_ORIGIN  (facultatif, ex. https://percepto.onrender.com ; « * » par défaut)
 //   PORT            (fourni par Render)
 import http from 'node:http';
-import { daySet, seedSet } from '../js/sets.js';
+import { daySet } from '../js/sets.js';
+import { TESTS } from '../js/tests/index.js';
 
 const UP_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
 const UP_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
@@ -198,6 +199,7 @@ function view(room, pid) {
     seed: room.seed,
     manche: room.round,
     lancee: room.started,
+    jeux: room.started ? room.games : [],
     v: room.v,
     max: MAX_PLAYERS,
     joueurs: room.players.map((p, k) => ({ k, nom: p.nom, faits: done(room, p), absent: away(p, now), moi: p.pid === pid, hote: p === host })),
@@ -235,6 +237,31 @@ setInterval(() => {
 
 const roomName = (n) => cleanName(n) || 'Anonyme';
 
+// Historique multijoueur envoyé par un joueur : { idDuJeu: horodatage de sa dernière partie }.
+function mergeRecent(room, recent) {
+  if (!recent || typeof recent !== 'object') return;
+  for (const t of TESTS) {
+    const ts = Number(recent[t.id]);
+    if (Number.isFinite(ts) && ts > (room.lastPlayed[t.id] ?? 0)) room.lastPlayed[t.id] = Math.min(ts, Date.now());
+  }
+}
+
+// Les jeux joués le moins récemment par les joueurs de la salle passent en premier :
+// on fait le tour de tout le catalogue avant de revoir un jeu.
+function pickGames(room) {
+  const ids = TESTS.map((t) => ({ id: t.id, ts: room.lastPlayed[t.id] ?? 0, r: Math.random() }))
+    .sort((a, b) => a.ts - b.ts || a.r - b.r)
+    .slice(0, ROUND)
+    .map((x) => x.id);
+  for (let k = ids.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [ids[k], ids[j]] = [ids[j], ids[k]];
+  }
+  const now = Date.now();
+  ids.forEach((id) => (room.lastPlayed[id] = now));
+  return ids;
+}
+
 Object.assign(routes, {
   'POST /api/salle': async (b) => {
     if (!PID_RE.test(b.pid || '')) throw bad('Identifiant invalide');
@@ -250,7 +277,10 @@ Object.assign(routes, {
       answers: {},
       waiters: [],
       updated: Date.now(),
+      games: [],
+      lastPlayed: {},
     };
+    mergeRecent(room, b.recent);
     rooms.set(code, room);
     return view(room, b.pid);
   },
@@ -266,6 +296,7 @@ Object.assign(routes, {
       if (room.started) throw Object.assign(new Error('La partie a déjà commencé. Attends la prochaine manche.'), { status: 409 });
       if (room.players.length >= MAX_PLAYERS) throw Object.assign(new Error(`Cette salle est complète (${MAX_PLAYERS} joueurs).`), { status: 409 });
       room.players.push({ pid: b.pid, nom: roomName(b.nom), seen: Date.now() });
+      mergeRecent(room, b.recent);
       touch(room);
     }
     return view(room, b.pid);
@@ -278,6 +309,8 @@ Object.assign(routes, {
     // on écarte ceux qui sont partis avant le début
     room.players = room.players.filter((p) => !away(p) || p.pid === b.pid);
     if (room.players.length < 2) throw bad('Il faut au moins 2 joueurs.');
+    room.seed = newSeed();
+    room.games = pickGames(room);
     room.started = true;
     touch(room);
     return view(room, b.pid);
@@ -310,7 +343,7 @@ Object.assign(routes, {
     if (!room.started) throw bad('La partie n’a pas commencé');
     if (!Number.isInteger(i) || i < 0 || i >= ROUND) throw bad('Numéro de jeu invalide');
     if (b.manche !== room.round) throw bad('Cette manche est terminée');
-    if (seedSet(room.seed)[i]?.testId !== b.testId) throw bad('Ce jeu ne fait pas partie de la partie');
+    if (room.games[i] !== b.testId) throw bad('Ce jeu ne fait pas partie de la partie');
     if (!Number.isInteger(score) || score < 0 || score > 100) throw bad('Score invalide');
     const mine = (room.answers[b.pid] ||= {});
     if (!mine[i]) {
@@ -327,7 +360,6 @@ Object.assign(routes, {
     const pending = room.players.filter((p) => !away(p) && done(room, p) < ROUND);
     if (room.started && pending.length) throw bad(`Attends que tout le monde ait fini (${pending.map((p) => p.nom).join(', ')}).`);
     room.round++;
-    room.seed = newSeed();
     room.answers = {};
     room.started = false;
     room.players = room.players.filter((p) => !away(p) || p.pid === b.pid);

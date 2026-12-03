@@ -84,7 +84,7 @@ export default {
     const n = a.filter((x) => x.ok).length;
     return `${n} mot${n > 1 ? 's' : ''} reconnu${n > 1 ? 's' : ''} sur ${a.length}.`;
   },
-  describe: (t, a) => `Le dernier mot s’affichait seulement ${a[a.length - 1].dur} millisecondes.`,
+  describe: (t, a) => `Le dernier mot ne restait affiché que ${a[a.length - 1].dur} millisecondes.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

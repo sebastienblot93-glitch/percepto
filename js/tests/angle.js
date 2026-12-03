@@ -17,7 +17,7 @@ export default {
   family: 'Espace',
   tagline: 'Former un angle donné, sans rapporteur',
   brief: (t) => `Trace un trait qui forme un angle de ${t.target}° avec le pointillé.\nTourne dans le sens de la petite flèche, c’est-à-dire dans le sens inverse des aiguilles d’une montre.`,
-  tolerance: 10,
+  tolerance: 8.5,
   format: (v) => `${fmt(v)}°`,
   labels: { neg: 'trop fermé', pos: 'trop ouvert', personaNeg: 'Le Minimaliste', personaPos: 'Le Généreux' },
 
@@ -70,7 +70,7 @@ export default {
   },
 
   error: (a, t) => wrap180(a - t.target),
-  describe: (t, a) => (fmt(a) === String(t.target) ? `Ton trait fait exactement ${t.target}°.` : `Cible ${t.target}°, toi ${fmt(a)}°.`),
+  describe: (t, a, exact) => (exact ? `Ton trait fait exactement ${t.target}°.` : `Ton angle mesurait ${fmt(a)}° au lieu de ${t.target}°.`),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

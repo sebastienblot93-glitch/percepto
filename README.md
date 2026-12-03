@@ -130,6 +130,54 @@ git push -u origin main
 
 Chaque `git push` redéploie le site automatiquement.
 
+## Calibrage des notes
+
+Score d'un jeu : `100 / (1 + (x / 1,1)^2,5)` avec x = écart / tolérance (`js/score.js`).
+Repères : écart nul 100 (réservé à une réponse exacte, sinon 99 au plus), demi-tolérance 88,
+trois quarts 72, une tolérance 56, deux tolérances 18.
+
+Chaque tolérance est calée sur l'écart typique d'un joueur attentif, qui obtient ainsi environ 60.
+Pour rendre un jeu plus facile, augmente sa tolérance (`tolerance:` dans son fichier) ; plus difficile, baisse-la.
+
+| Jeu | Tolérance |
+|---|---|
+| L’ananas | 6,5 % |
+| Angle | 8,5 ° |
+| Battements | 19 % |
+| Cadre penché | 4 ° |
+| Où est-ce ? | 80 km |
+| Le point d’équilibre | 28 px |
+| Le changement | 6000 ms (temps pour trouver) |
+| Chrono caché | 6,5 % |
+| La chute | 112 ms |
+| Au clavier | 30 (80 mots/min sans faute = 100) |
+| Collision | 135 ms |
+| Le compas | 5,5 % |
+| Compter | 19 % |
+| La couleur | 11 unités |
+| Durée remplie | 16 % |
+| Lecture éclair | 1,54 erreur |
+| Les étoiles | 45 px en moyenne |
+| Les flèches | 10,5 % |
+| La foule | 5000 ms (temps pour trouver) |
+| Le funambule | 26 % hors zone |
+| La lampe | 13 ° |
+| Le lancer | 45 px |
+| Le T renversé | 7,5 % |
+| Luminosité | 6,5 points de luminosité |
+| Le miroir | 38 px |
+| Orientation moyenne | 6,5 ° |
+| Proportion | 7,5 % |
+| Les rails | 6,5 % |
+| Réflexe | 160 ms au-delà de 150 ms (150 ms ou moins = 100) |
+| Remplissage | 8,5 % du volume |
+| Rythme vu | 80 ms |
+| Les satellites | 7,5 % |
+| Même surface | 18 % |
+| Tempo | 45 ms |
+| Le trait caché | 27 px |
+| Vitesse | 14 (écart de vitesse en %, échelle logarithmique) |
+
 **Serveur (autres joueurs et classement)**
 
 Un service web Node sur Render (offre gratuite possible), qui stocke dans Upstash Redis.

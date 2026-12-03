@@ -1,5 +1,5 @@
 import { C, line, legend, text } from '../board.js';
-import { clamp, fmt } from './util.js';
+import { clamp, fmt, pct } from './util.js';
 
 const Y_REF = 330;
 const Y_YOU = 650;
@@ -38,7 +38,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux traits malgré leurs pointes',
   brief: 'Trace un trait aussi long que le trait blanc, sans compter les pointes.\nTes pointes sont tournées dans l’autre sens : c’est l’illusion de Müller-Lyer, elle va te tromper.',
-  tolerance: 7,
+  tolerance: 10.5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 
@@ -68,8 +68,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.ref) / t.ref) * 100,
-  describe: (t, a) =>
-    fmt((a / t.ref) * 100) === '100' ? 'Ton trait a exactement la longueur du modèle.' : `Ton trait mesurait ${fmt((a / t.ref) * 100)} % du modèle.`,
+  describe: (t, a, exact) =>
+    exact ? 'Ton trait a exactement la longueur du modèle.' : `Ton trait mesurait ${pct((a / t.ref) * 100)} % du modèle.`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

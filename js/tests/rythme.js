@@ -17,7 +17,7 @@ export default {
   family: 'Temps',
   tagline: 'Reproduire un rythme montré par une lumière, sans aucun son',
   brief: 'Une lumière va clignoter en suivant un rythme.\nMémorise-le, puis reproduis-le en touchant l’écran, avec les mêmes écarts entre les flashs.',
-  tolerance: 85,
+  tolerance: 80,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop rapide', pos: 'trop lent', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -70,11 +70,11 @@ export default {
 
   error: (a, t) => mean(iois(a).map((v, i) => v - t.ivs[i])),
   magnitude: (a, t) => mean(iois(a).map((v, i) => Math.abs(v - t.ivs[i]))),
-  describe(t, a) {
+  describe(t, a, exact) {
     const total = t.ivs.reduce((s, v) => s + v, 0);
     const mine = a[a.length - 1] - a[0];
-    if (fmt(mine) === fmt(total)) return `Ton rythme a exactement la bonne durée : ${fmt(total)} ms.`;
-    return `Durée du rythme : ${fmt(total)} ms. La tienne : ${fmt(mine)} ms.`;
+    if (exact) return `Ton rythme a exactement la bonne durée : ${fmt(total / 1000, 2)} s.`;
+    return `Du premier au dernier flash, le rythme durait ${fmt(total / 1000, 2)} s ; le tien, ${fmt(mine / 1000, 2)} s.`;
   },
 
   reveal(ctx, t, a) {

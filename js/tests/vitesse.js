@@ -1,5 +1,5 @@
 import { C, circle, line, text, legend } from '../board.js';
-import { fmt } from './util.js';
+import { fmt, pct } from './util.js';
 
 // Piste du modèle (en haut) et piste de ta bille (en bas, plus courte et décalée).
 const A0 = 60;
@@ -29,7 +29,7 @@ export default {
   family: 'Temps',
   tagline: 'Régler une bille à la même vitesse qu’une autre',
   brief: 'Une bille modèle va traverser l’écran une seule fois : mémorise sa vitesse.\nEnsuite, règle avec le curseur ta propre bille pour qu’elle aille aussi vite.',
-  tolerance: 18,
+  tolerance: 14,
   format: (v) => `${fmt((Math.exp(Math.abs(v) / 100) - 1) * 100)} %`,
   labels: { neg: 'trop lente', pos: 'trop rapide', personaNeg: 'Le Flegmatique', personaPos: 'Le Pressé' },
 
@@ -84,10 +84,10 @@ export default {
   },
 
   error: (a, t) => Math.log(a / t.v) * 100,
-  describe: (t, a) =>
-    fmt((a / t.v) * 100) === '100'
+  describe: (t, a, exact) =>
+    exact
       ? 'Ta bille roule exactement à la vitesse du modèle.'
-      : `Ta bille allait à ${fmt((a / t.v) * 100)} % de la vitesse du modèle.`,
+      : `Ta bille allait à ${pct((a / t.v) * 100)} % de la vitesse du modèle.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

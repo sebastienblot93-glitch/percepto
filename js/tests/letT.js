@@ -1,5 +1,5 @@
 import { C, line, legend } from '../board.js';
-import { clamp, fmt } from './util.js';
+import { clamp, fmt, pct } from './util.js';
 
 const BASE = 800;
 
@@ -28,7 +28,7 @@ export default {
     t.vert
       ? 'Trace la barre verticale aussi longue que la barre horizontale.\nLes barres verticales paraissent plus longues qu’elles ne le sont : méfie-toi.'
       : 'Trace la barre horizontale aussi longue que la barre verticale.\nLes barres verticales paraissent plus longues qu’elles ne le sont : méfie-toi.',
-  tolerance: 7,
+  tolerance: 7.5,
   seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
@@ -63,10 +63,10 @@ export default {
   },
 
   error: (a, t) => ((a - t.ref) / t.ref) * 100,
-  describe: (t, a) =>
-    fmt((a / t.ref) * 100) === '100'
+  describe: (t, a, exact) =>
+    exact
       ? 'Tes deux barres ont exactement la même longueur.'
-      : `Ta barre mesurait ${fmt((a / t.ref) * 100)} % de l’autre.`,
+      : `Ta barre mesurait ${pct((a / t.ref) * 100)} % de l’autre.`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

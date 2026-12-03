@@ -1,7 +1,7 @@
 import { TESTS, REG } from './tests/index.js';
 import { buildStage, setProgress, playTest, band } from './engine.js';
 import { todayKey, puzzleNumber, keyFromNumber, formatDateFr, LAUNCH, TESTS_PER_DAY } from './daily.js';
-import { daySet, seedSet, isIllusionDay } from './sets.js';
+import { daySet, seedSet, listSet, isIllusionDay } from './sets.js';
 import * as api from './api.js';
 import { crowdBox, crowdFail, renderCrowd } from './crowd.js';
 import { encodeDefi, decodeDefi, defiLink } from './defi.js';
@@ -711,7 +711,7 @@ function duelHome(signal, code = '') {
     busy(true);
     st.textContent = 'Création de la salle… (si le serveur dormait, cela peut prendre une minute)';
     try {
-      duelLobby(watchRoom(await api.createRoom(nom), signal), signal);
+      duelLobby(watchRoom(await api.createRoom(nom, store.multiRecent()), signal), signal);
     } catch (e) {
       busy(false);
       st.textContent = e.message || 'Création impossible, réessaie.';
@@ -726,7 +726,7 @@ function duelHome(signal, code = '') {
     busy(true);
     st.textContent = 'Connexion à la salle…';
     try {
-      duelLobby(watchRoom(await api.joinRoom(c, nom), signal), signal);
+      duelLobby(watchRoom(await api.joinRoom(c, nom, store.multiRecent()), signal), signal);
     } catch (err) {
       busy(false);
       st.textContent = err.message || 'Impossible de rejoindre cette salle.';
@@ -936,7 +936,8 @@ function duelPanel(room, parent, i, res, test, truth, answer, stage) {
 
 async function duelPlay(room, signal) {
   const first = room.view;
-  const set = seedSet(first.seed);
+  const set = listSet(first.seed, first.jeux);
+  store.markMulti(first.jeux);
   const manche = first.manche;
   const n = first.joueurs.length;
   const stage = buildStage(app, { total: set.length });

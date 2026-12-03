@@ -29,7 +29,7 @@ export default {
   family: 'Espace',
   tagline: 'Placer le reflet d’un point dans un miroir penché',
   brief: 'Le trait est un miroir. Où apparaît le reflet du point blanc ?\nTouche cet endroit : de l’autre côté du miroir, à la même distance que le point.',
-  tolerance: 40,
+  tolerance: 38,
   format: (v) => `${fmt(v)} px`,
   labels: null,
 

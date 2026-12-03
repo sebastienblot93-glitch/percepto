@@ -1,5 +1,5 @@
 import { C, circle, line, text, legend, roundRect } from '../board.js';
-import { fmt } from './util.js';
+import { fmt, secs } from './util.js';
 
 const TOP = 150;
 const GROUND = 850;
@@ -11,7 +11,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant où une balle qui accélère touche le sol',
   brief: 'Une balle va tomber et disparaître derrière un nuage.\nTouche l’écran à l’instant exact où elle touche le sol. Attention : elle accélère en tombant.',
-  tolerance: 140,
+  tolerance: 112,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -61,10 +61,10 @@ export default {
   },
 
   error: (a, t) => a - t.T,
-  describe: (t, a) =>
-    fmt(a / 1000, 2) === fmt(t.T / 1000, 2)
+  describe: (t, a, exact) =>
+    exact
       ? `Tu as touché pile à l’impact, à ${fmt(t.T / 1000, 2)} s.`
-      : `La balle touchait le sol à ${fmt(t.T / 1000, 2)} s, tu as touché à ${fmt(a / 1000, 2)} s.`,
+      : ((s) => `La balle touchait le sol à ${s[0]} s, tu as touché à ${s[1]} s.`)(secs(t.T, a)),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

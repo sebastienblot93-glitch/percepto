@@ -1,5 +1,5 @@
 import { C, circle, roundRect, text, legend } from '../board.js';
-import { fmt } from './util.js';
+import { fmt, secs } from './util.js';
 
 const Y = 500;
 
@@ -14,7 +14,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Prédire l’instant d’un choc caché',
   brief: 'Deux disques avancent l’un vers l’autre, puis passent derrière un cache.\nTouche l’écran à l’instant où ils se percutent. Garde bien leur vitesse en tête.',
-  tolerance: 150,
+  tolerance: 135,
   format: (v) => `${fmt(v)} ms`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -69,10 +69,10 @@ export default {
   },
 
   error: (a, t) => a - t.tc,
-  describe: (t, a) =>
-    fmt(a / 1000, 2) === fmt(t.tc / 1000, 2)
+  describe: (t, a, exact) =>
+    exact
       ? `Tu as touché pile au moment du choc, à ${fmt(t.tc / 1000, 2)} s.`
-      : `Le choc avait lieu à ${fmt(t.tc / 1000, 2)} s, tu as tapé à ${fmt(a / 1000, 2)} s.`,
+      : ((s) => `Le choc avait lieu à ${s[0]} s, tu as touché à ${s[1]} s.`)(secs(t.tc, a)),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

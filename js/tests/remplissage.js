@@ -26,7 +26,7 @@ export default {
   family: 'Physique intuitive',
   tagline: 'Juger le volume d’un verre de forme étrange',
   brief: (t) => `Le verre va se remplir tout seul. Arrête-le quand il contient ${t.label} de son volume.\nTouche l’écran n’importe où pour arrêter. Attention : sa forme est trompeuse.`,
-  tolerance: 9,
+  tolerance: 8.5,
   format: (v) => `${fmt(v)} % du volume`,
   labels: { neg: 'arrêté trop tôt', pos: 'arrêté trop tard', personaNeg: 'Le Prudent', personaPos: 'Le Gourmand' },
 
@@ -103,8 +103,8 @@ export default {
   },
 
   error: (a, t) => (a - t.target) * 100,
-  describe: (t, a) =>
-    fmt(a * 100) === fmt(t.target * 100)
+  describe: (t, a, exact) =>
+    exact
       ? `Tu as arrêté pile à ${t.label} du volume.`
       : `Tu as arrêté à ${fmt(a * 100)} % du volume, au lieu de ${fmt(t.target * 100)} %.`,
 

@@ -38,7 +38,7 @@ export default {
   family: 'Temps',
   tagline: 'Arrêter un chronomètre devenu invisible',
   brief: (t) => `Arrête le chrono à ${t.target},00 s pile.\nIl démarre sous tes yeux puis devient invisible : continue de compter dans ta tête et touche l’écran au bon moment.`,
-  tolerance: 7,
+  tolerance: 6.5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop tôt', pos: 'trop tard', personaNeg: 'Le Pressé', personaPos: 'Le Flegmatique' },
 
@@ -79,8 +79,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.target) / t.target) * 100,
-  describe: (t, a) =>
-    fmt(a, 2) === `${t.target},00` ? `Tu as arrêté le chrono pile à ${t.target},00 s.` : `Tu as arrêté le chrono à ${fmt(a, 2)} s pour ${t.target},00 s.`,
+  describe: (t, a, exact) =>
+    exact ? `Tu as arrêté le chrono pile à ${t.target},00 s.` : `Tu as arrêté le chrono à ${fmt(a, 2)} s pour ${t.target},00 s.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

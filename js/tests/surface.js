@@ -1,5 +1,5 @@
 import { C, circle, text, legend } from '../board.js';
-import { fmt } from './util.js';
+import { fmt, pct } from './util.js';
 
 const SX = 270; // centre de la forme de gauche
 const CX = 745; // centre du cercle à tracer
@@ -34,7 +34,7 @@ export default {
   family: 'Espace',
   tagline: 'Tracer un cercle de même surface qu’une forme',
   brief: 'Trace un cercle qui a la même surface que la forme blanche.\nLe cercle est centré sur le point bleu : touche l’endroit où doit passer son bord.',
-  tolerance: 16,
+  tolerance: 18,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'cercle trop petit', pos: 'cercle trop grand', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
@@ -54,7 +54,7 @@ export default {
       circle(ctx.g, CX, Y, 9, C.toi);
     };
     draw();
-    ctx.hint('Touche le plateau à droite pour fixer le bord du cercle, ajuste en glissant.');
+    ctx.hint('Touche le plateau là où doit passer le bord du cercle, ajuste en glissant.');
     const btn = ctx.button('Valider', { disabled: true });
     const set = (p) => {
       r = Math.max(10, Math.min(250, Math.hypot(p.x - CX, p.y - Y)));
@@ -67,10 +67,10 @@ export default {
   },
 
   error: (a, t) => ((Math.PI * a * a) / t.area - 1) * 100,
-  describe: (t, a) =>
-    fmt(((Math.PI * a * a) / t.area) * 100) === '100'
+  describe: (t, a, exact) =>
+    exact
       ? `Ton cercle a exactement la surface du ${t.kind}.`
-      : `La surface de ton cercle valait ${fmt(((Math.PI * a * a) / t.area) * 100)} % de celle du ${t.kind}.`,
+      : `La surface de ton cercle valait ${pct(((Math.PI * a * a) / t.area) * 100)} % de celle du ${t.kind}.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

@@ -1,6 +1,6 @@
 import { C, circle, roundRect, text, legend } from '../board.js';
 import { beep, audioCtx } from '../audio.js';
-import { fmt } from './util.js';
+import { fmt, secs } from './util.js';
 
 export default {
   id: 'duree',
@@ -8,7 +8,7 @@ export default {
   family: 'Temps',
   tagline: 'Reproduire une pause malgré des clignotements trompeurs',
   brief: 'Deux flashs encadrent une pause : mémorise sa durée.\nEnsuite, garde le doigt appuyé exactement aussi longtemps, puis relâche. Pendant l’appui, la lampe clignote pour te tromper.',
-  tolerance: 17,
+  tolerance: 16,
   seuil: false, // pas de niveau de difficulté réglable
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'trop court', pos: 'trop long', personaNeg: "L'Impatient", personaPos: 'Le Contemplatif' },
@@ -37,7 +37,7 @@ export default {
     await ctx.wait(100);
     this.lamp(ctx, false);
     await ctx.wait(t.gap);
-    ctx.hint('Garde le doigt appuyé n’importe où aussi longtemps que cet intervalle, puis relâche.');
+    ctx.hint('Appuie n’importe où et garde le doigt posé aussi longtemps que la pause, puis relâche.');
     return new Promise((resolve) => {
       let start = null;
       let ticks = 0;
@@ -65,10 +65,10 @@ export default {
   },
 
   error: (a, t) => ((a - t.d) / t.d) * 100,
-  describe: (t, a) =>
-    fmt(a / 1000, 2) === fmt(t.d / 1000, 2)
+  describe: (t, a, exact) =>
+    exact
       ? `Ton appui a duré exactement autant que la pause : ${fmt(t.d / 1000, 2)} s.`
-      : `La pause durait ${fmt(t.d / 1000, 2)} s, ton appui ${fmt(a / 1000, 2)} s.`,
+      : ((s) => `La pause durait ${s[0]} s, ton appui ${s[1]} s.`)(secs(t.d, a)),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

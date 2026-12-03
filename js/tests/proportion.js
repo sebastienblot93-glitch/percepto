@@ -22,8 +22,8 @@ export default {
   name: 'Proportion',
   family: 'Ensemble',
   tagline: 'Estimer la part d’une couleur dans un mélange',
-  brief: 'Des points de deux couleurs vont s’afficher un instant.\nEnsuite, on te demandera quel pourcentage des points avait l’une des deux couleurs.',
-  tolerance: 10,
+  brief: 'Des points de deux couleurs vont s’afficher un instant.\nEnsuite, estime le pourcentage de points de l’une des deux couleurs (on te dira laquelle).',
+  tolerance: 7.5,
   format: (v) => `${fmt(v)} %`,
   labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
@@ -67,8 +67,8 @@ export default {
   },
 
   error: (a, t) => a - t.pct,
-  describe: (t, a) =>
-    String(a) === fmt(t.pct)
+  describe: (t, a, exact) =>
+    exact
       ? `Il y avait exactement ${a} % de points ${t.pair[t.asked].nom}.`
       : `Tu as dit ${a} %, il y avait ${fmt(t.pct)} % de points ${t.pair[t.asked].nom}.`,
 

@@ -467,14 +467,15 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
 
     const signed = test.error(answer, truth);
     const mag = test.magnitude ? test.magnitude(answer, truth) : Math.abs(signed);
-    const score = precisionScore(mag, test.tolerance);
+    // « Pile dans le mille » seulement si l'écart affiché est nul (0 %, 0,0°, ×1,00…).
+    const shown = test.format(mag);
+    const exact = /^(×1(,0+)?|0(,0+)?)(?![\d,])/.test(shown);
+    // 100 est réservé à une réponse exacte : un presque-juste plafonne à 99.
+    const score = exact ? 100 : Math.min(99, precisionScore(mag, test.tolerance));
 
     fadeReveal(ctx, test, truth, answer);
 
     const showDir = test.labels && score < 97 && (!test.magnitude || Math.abs(signed) >= 0.5 * mag);
-    // « Pile dans le mille » seulement si l'écart affiché est nul (0 %, 0,0°, ×1,00…).
-    const shown = test.format(mag);
-    const exact = /^(×1(,0+)?|0(,0+)?)(?![\d,])/.test(shown);
     const gap = test.gapText
       ? test.gapText(answer, truth)
       : exact
@@ -482,7 +483,7 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
         : score >= 97
           ? `Écart : ${shown}, presque parfait.`
           : `Écart : ${shown}${showDir ? `, ${signed < 0 ? test.labels.neg : test.labels.pos}` : ''}.`;
-    const detail = test.describe ? test.describe(truth, answer) : '';
+    const detail = test.describe ? test.describe(truth, answer, exact) : '';
 
     const v = document.createElement('div');
     v.className = `verdict s-${band(score)}`;

@@ -1,5 +1,5 @@
 import { C, circle, line, legend, text } from '../board.js';
-import { fmt } from './util.js';
+import { fmt, pct } from './util.js';
 
 const CY = 470;
 const DISC = '#F2A65A';
@@ -36,7 +36,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaliser deux disques malgré leur entourage',
   brief: 'Règle ton disque pour qu’il ait la même taille que le disque orange.\nL’un est entouré de grands cercles, l’autre de petits : c’est l’illusion d’Ebbinghaus.',
-  tolerance: 6,
+  tolerance: 7.5,
   format: (v) => `${fmt(v, 1)} %`,
   labels: { neg: 'trop petit', pos: 'trop grand', personaNeg: 'Le Sceptique', personaPos: 'Le Rêveur' },
 
@@ -60,8 +60,8 @@ export default {
   },
 
   error: (a, t) => ((a - t.ref) / t.ref) * 100,
-  describe: (t, a) =>
-    fmt((a / t.ref) * 100) === '100' ? 'Ton disque a exactement la taille du modèle.' : `Ton disque mesurait ${fmt((a / t.ref) * 100)} % du modèle (en diamètre).`,
+  describe: (t, a, exact) =>
+    exact ? 'Ton disque a exactement la taille du modèle.' : `Ton disque mesurait ${pct((a / t.ref) * 100)} % du modèle (en diamètre).`,
 
   reveal(ctx, t, a) {
     scene(ctx, t, a);

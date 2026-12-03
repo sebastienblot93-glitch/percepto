@@ -33,7 +33,7 @@ export default {
   family: 'Illusion',
   tagline: 'Égaler la luminosité d’un gris posé sur un autre fond',
   brief: 'Règle ton gris pour qu’il soit aussi clair que le gris modèle.\nLes deux sont posés sur des fonds différents qui trompent l’œil : compare les gris, pas les fonds.',
-  tolerance: 7,
+  tolerance: 6.5,
   format: (v) => `${fmt(v, 1)} points de luminosité`,
   labels: { neg: 'trop sombre', pos: 'trop clair', personaNeg: 'Le Ténébreux', personaPos: 'Le Lumineux' },
 
@@ -79,10 +79,10 @@ export default {
   },
 
   error: (a, t) => a - t.L,
-  describe: (t, a) =>
-    fmt(a) === fmt(t.L)
+  describe: (t, a, exact) =>
+    exact
       ? `Ton gris a exactement la luminosité du modèle (${fmt(t.L)} sur 100), malgré les fonds.`
-      : `Le modèle avait une luminosité de ${fmt(t.L)} sur 100, ton gris ${fmt(a)}. Le fond ${t.bgLeft < t.bgRight ? 'sombre fait paraître le modèle plus clair' : 'clair fait paraître le modèle plus sombre'}.`,
+      : `Le modèle avait une luminosité de ${fmt(t.L, 1)} sur 100, ton gris ${fmt(a, 1)}. Le fond ${t.bgLeft < t.bgRight ? 'sombre fait paraître le modèle plus clair' : 'clair fait paraître le modèle plus sombre'}.`,
 
   reveal(ctx, t, a) {
     const g = ctx.g;

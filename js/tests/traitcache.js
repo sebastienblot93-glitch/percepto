@@ -11,7 +11,7 @@ export default {
   family: 'Illusion',
   tagline: 'Retrouver où ressort un trait passé derrière une bande',
   brief: 'Un trait blanc passe derrière la bande grise.\nS’il continuait tout droit, où ressortirait-il ? Touche ce point sur le pointillé, à droite de la bande.',
-  tolerance: 26,
+  tolerance: 27,
   format: (v) => `${fmt(v)} px`,
   labels: { neg: 'trop bas', pos: 'trop haut' },
 

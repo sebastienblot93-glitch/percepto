@@ -1,8 +1,9 @@
-// Score d'un test : exigeant près du but, sans zéro sec pour une grosse erreur.
-// x = erreur / tolérance : 0 → 100, 0,5 → 83, 1 → 55, 2 → 23, 3 → 12, 5 → 5.
+// Score d'un test. x = erreur / tolérance : 0 → 100, 0,25 → 98, 0,5 → 88, 0,75 → 72, 1 → 56, 2 → 18, 3 → 8.
+// Un presque-juste rapporte beaucoup, une grosse erreur peu.
+// Chaque tolérance est calée sur l'écart typique d'un joueur attentif (environ 60 points).
 export function precisionScore(mag, tol) {
   const x = mag / tol;
-  return Math.round(100 / (1 + (x / 1.1) ** 2));
+  return Math.round(100 / (1 + (x / 1.1) ** 2.5));
 }
 
 export function title(total, max) {

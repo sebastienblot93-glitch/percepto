@@ -13,9 +13,9 @@ export default {
   family: 'Ensemble',
   tagline: 'Trouver l’inclinaison moyenne d’un groupe de traits',
   brief: 'Des traits penchés vont s’afficher un instant.\nEnsuite, trace un seul trait qui a leur inclinaison moyenne.',
-  tolerance: 11,
+  tolerance: 6.5,
   format: (v) => `${fmt(v)}°`,
-  labels: { neg: 'trop dans le sens horaire', pos: 'trop dans le sens antihoraire' },
+  labels: { neg: 'tourné dans le sens des aiguilles d’une montre', pos: 'tourné dans le sens inverse des aiguilles d’une montre' },
 
   generate(rng, L) {
     const mu = rng.float(0, 180);

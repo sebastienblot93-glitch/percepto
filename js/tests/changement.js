@@ -30,7 +30,7 @@ export default {
   family: 'Attention',
   tagline: 'Repérer ce qui change entre deux images',
   brief: 'Deux images presque identiques alternent, séparées par un bref flash.\nUne seule forme change : couleur, forme ou disparition. Touche-la au plus vite. Chaque erreur coûte 1,5 s.',
-  tolerance: 8000,
+  tolerance: 6000,
   format: (v) => `${fmt(v / 1000, 1)} s`,
   labels: null,
 
@@ -63,7 +63,7 @@ export default {
   },
 
   run(ctx, t) {
-    ctx.hint('Clique sur ce qui change.');
+    ctx.hint('Touche la forme qui change.');
     return new Promise((resolve) => {
       let t0 = null;
       let penalty = 0;
@@ -101,7 +101,7 @@ export default {
 
   error: (a) => a,
   gapText: (a) => (a >= LIMIT ? 'Pas trouvé à temps.' : `Trouvé en ${fmt(a / 1000, 1)} s.`),
-  describe: (t) => `La forme entourée ${CHANGE_TEXT[t.kind]}. Chaque clic raté coûte 1,5 s.`,
+  describe: (t) => `La forme entourée ${CHANGE_TEXT[t.kind]}. Chaque erreur coûte 1,5 s.`,
 
   reveal(ctx, t) {
     this.draw(ctx, t, 'A');

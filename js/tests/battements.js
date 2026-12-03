@@ -5,11 +5,11 @@ export default {
   id: 'battements',
   name: 'Battements',
   family: 'Ensemble',
-  tagline: 'Compter des flashs trop rapides pour être comptés',
+  tagline: 'Estimer le nombre de flashs d’une lumière qui clignote très vite',
   brief: 'Une lumière va clignoter très vite, trop vite pour compter un par un.\nEstime combien de flashs tu as vus.',
-  tolerance: 18,
+  tolerance: 19,
   format: (v) => `${fmt(v)} %`,
-  labels: { neg: 'en dessous', pos: 'au-dessus', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
+  labels: { neg: 'sous-estimé', pos: 'surestimé', personaNeg: 'Le Sobre', personaPos: "L'Optimiste" },
 
   generate(rng, L) {
     const n = rng.int(Math.round(7 + L * 4), Math.round(15 + L * 10));
@@ -51,7 +51,7 @@ export default {
   },
 
   error: (a, t) => ((a - t.n) / t.n) * 100,
-  describe: (t, a) => (a === t.n ? `La lumière a clignoté exactement ${t.n} fois.` : `La lumière a clignoté ${t.n} fois, tu as dit ${a}.`),
+  describe: (t, a, exact) => (exact ? `La lumière a clignoté exactement ${t.n} fois.` : `La lumière a clignoté ${t.n} fois, tu as dit ${a}.`),
 
   reveal(ctx, t, a) {
     const g = ctx.g;

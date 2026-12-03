@@ -25,7 +25,7 @@ export default {
   family: 'Illusion',
   tagline: 'Redresser un trait à l’intérieur d’un cadre incliné',
   brief: 'Trace un trait parfaitement vertical, comme un fil à plomb.\nLe cadre autour est penché exprès pour tromper ton œil : ne te fie pas à lui.',
-  tolerance: 4.5,
+  tolerance: 4,
   format: (v) => `${fmt(v, 1)}°`,
   labels: { neg: 'penché à l’opposé du cadre', pos: 'penché comme le cadre', personaNeg: "L'Indépendant", personaPos: "L'Influençable" },
 
@@ -64,8 +64,8 @@ export default {
 
   error: (a, t) => Math.sign(t.frame) * a,
   magnitude: (a) => Math.abs(a),
-  describe: (t, a) =>
-    fmt(Math.abs(a), 1) === '0,0'
+  describe: (t, a, exact) =>
+    exact
       ? 'Ton trait est parfaitement vertical.'
       : `Ton trait penchait de ${fmt(Math.abs(a), 1)}° vers la ${a > 0 ? 'droite' : 'gauche'}.`,
 
