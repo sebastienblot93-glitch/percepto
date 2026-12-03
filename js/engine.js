@@ -440,6 +440,10 @@ function animateRing(v, score) {
   requestAnimationFrame(step);
 }
 
+// Appelé après chaque réponse, quel que soit le mode (sert au calibrage automatique).
+let measureHook = null;
+export const setMeasureHook = (fn) => (measureHook = fn);
+
 export async function playTest(stage, test, item, { index = 0, total = 1, signal, onStart, onResult, extra, label, nextLabel = 'Test suivant' } = {}) {
   const rng = makeRng(item.seed);
   const truth = test.generate(rng, item.level);
@@ -514,6 +518,11 @@ export async function playTest(stage, test, item, { index = 0, total = 1, signal
     const result = { testId: test.id, level: item.level, signed, mag, norm: signed / test.tolerance, score, gap, detail, answer };
     // Enregistré tout de suite : quitter sur l'écran de verdict ne fait pas perdre le résultat.
     onResult?.(result);
+    try {
+      measureHook?.(test, result);
+    } catch {
+      /* sans gravité */
+    }
     // Contenu ajouté sous le verdict (réponses des autres joueurs…).
     // S'il renvoie une promesse (duel : attendre l'adversaire), le bouton suivant attend aussi.
     await race(ctx, extra?.(stage.controls, result, test, { truth, answer, stage }));

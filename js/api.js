@@ -46,6 +46,10 @@ export const sendGame = (date, total, pseudo) => call('/api/partie', { body: { d
 export const getRanking = (date) => call(`/api/classement?date=${date}&pid=${pid()}`);
 export const savePseudo = (pseudo) => call('/api/pseudo', { body: { pid: pid(), pseudo } });
 
+// Calibrage automatique : écart de chaque réponse (anonyme), et table du jour.
+export const sendMeasure = (testId, mag, level) => call('/api/mesure', { body: { testId, mag, level }, timeout: 20000 });
+export const getCalibration = () => call('/api/calibrage', { timeout: 90000 });
+
 // Duel en direct (salle avec un code).
 export const createRoom = (nom, recent) => call('/api/salle', { body: { pid: pid(), nom, recent } });
 export const joinRoom = (code, nom, recent) => call('/api/salle/rejoindre', { body: { code, pid: pid(), nom, recent } });

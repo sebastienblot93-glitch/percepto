@@ -91,8 +91,40 @@ async function ranking(date, pid) {
 
 /* ---------- Routes ---------- */
 
+// Calibrage : dernières mesures d'écart par jeu ; table recalculée une fois par jour.
+const MEASURES = 2000;
+const kMes = (id) => `p:m:${id}`;
+const TEST_IDS = new Set(TESTS.map((t) => t.id));
+let calib = { date: null, data: null };
+async function calibration() {
+  const today = day(0);
+  if (calib.date === today && calib.data) return calib.data;
+  const ids = [...TEST_IDS];
+  const lists = await redis(ids.map((id) => ['LRANGE', kMes(id), 0, MEASURES - 1]));
+  const jeux = {};
+  ids.forEach((id, k) => {
+    const v = lists[k].map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    if (!v.length) return;
+    const m = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    jeux[id] = { n: v.length, mediane: Math.round(m * 1000) / 1000 };
+  });
+  calib = { date: today, data: { date: today, jeux } };
+  return calib.data;
+}
+
 const routes = {
   'GET /api/sante': async () => ({ ok: true, stockage: Boolean(UP_URL && UP_TOKEN) }),
+
+  // Écart d'une réponse (n'importe quel mode), anonyme : sert au calibrage automatique des notes.
+  'POST /api/mesure': async (b) => {
+    const mag = Number(b.mag);
+    if (!TEST_IDS.has(b.testId)) throw bad('Jeu inconnu');
+    if (!Number.isFinite(mag) || mag < 0 || mag > 1e7) throw bad('Écart invalide');
+    await redis([['LPUSH', kMes(b.testId), String(Math.round(mag * 1000) / 1000)], ['LTRIM', kMes(b.testId), 0, MEASURES - 1]]);
+    return { ok: true };
+  },
+
+  'GET /api/calibrage': async () => calibration(),
 
   // Une réponse à un test du défi du jour ; renvoie les réponses des autres joueurs.
   'POST /api/reponse': async (b) => {

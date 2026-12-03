@@ -139,7 +139,16 @@ Repères : écart nul 100 (réservé à une réponse exacte, sinon 99 au plus), 
 trois quarts 72, une tolérance 56, deux tolérances 18.
 
 Chaque tolérance est calée sur l'écart typique d'un joueur attentif, qui obtient ainsi environ 60.
-Pour rendre un jeu plus facile, augmente sa tolérance (`tolerance:` dans son fichier) ; plus difficile, baisse-la.
+
+**Calibrage automatique** (avec serveur, `js/calib.js`) : chaque réponse, dans tous les modes, envoie
+anonymement son écart. Une fois par jour, le serveur calcule l'écart médian de chaque jeu sur ses
+2 000 dernières réponses, et le site recale la tolérance vers 1,07 × cet écart médian (le joueur typique
+obtient alors environ 60). Avec peu de réponses, la tolérance reste proche de celle du fichier du jeu
+(la mesure pèse autant qu'elle à partir de 12 réponses), et elle ne s'en éloigne jamais de plus d'un
+facteur 2. Au clavier et Réflexe gardent leur barème fixé à la main.
+
+Les tolérances du tableau ci-dessous sont les réglages de départ. Pour décaler durablement un jeu,
+change `tolerance:` dans son fichier (plus grand = plus facile).
 
 | Jeu | Tolérance |
 |---|---|

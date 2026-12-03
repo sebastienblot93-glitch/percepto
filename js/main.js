@@ -6,6 +6,8 @@ import * as api from './api.js';
 import { crowdBox, crowdFail, renderCrowd } from './crowd.js';
 import { encodeDefi, decodeDefi, defiLink } from './defi.js';
 import { drawAs } from './board.js';
+import { initCalibration } from './calib.js';
+import { setMeasureHook } from './engine.js';
 import * as store from './storage.js';
 import { summarize, title } from './score.js';
 import { chime, fanfare, effectsOn, setEffects } from './audio.js';
@@ -1437,6 +1439,11 @@ soundBtn.addEventListener('click', () => {
 });
 paintSound();
 
+// Calibrage des notes : appliqué avant la première partie, mis à jour une fois par jour.
+initCalibration();
+setMeasureHook((test, res) => {
+  if (api.online() && Number.isFinite(res.mag)) api.sendMeasure(test.id, res.mag, res.level).catch(() => {});
+});
 window.addEventListener('hashchange', route);
 route();
 api.wake();
