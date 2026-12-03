@@ -55,4 +55,5 @@ export const duelAnswer = (code, manche, i, res) =>
     body: { code, pid: pid(), manche, i, testId: res.testId, score: res.score, answer: res.answer, gap: res.gap },
   });
 export const rematch = (code) => call('/api/salle/revanche', { body: { code, pid: pid() } });
+export const sendChat = (code, texte) => call('/api/salle/chat', { body: { code, pid: pid(), texte } });
 export const launchRoom = (code) => call('/api/salle/lancer', { body: { code, pid: pid() } });

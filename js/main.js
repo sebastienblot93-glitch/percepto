@@ -62,6 +62,7 @@ function route() {
   const h = location.hash || '#/';
   const signal = freshSignal();
   window.scrollTo(0, 0);
+  document.body.classList.remove('mp-on');
   setNav(h);
   app.classList.remove('page-in');
   void app.offsetWidth;
@@ -782,10 +783,142 @@ function playerChip(p, extra = '') {
   return `<li class="pl${p.absent ? ' away' : ''}"><span class="pl-dot" style="background:${pColor(p)}"></span><span class="pl-name">${esc(p.nom)}${p.moi ? ' <em>(toi)</em>' : ''}${p.hote ? ' <small>hôte</small>' : ''}</span>${extra}</li>`;
 }
 
+// Panneau à droite (classement de la salle + chat), présent tant qu'on reste dans la salle.
+function ensureShell(room, signal) {
+  if (room.shellMain?.isConnected) return room.shellMain;
+  document.body.classList.add('mp-on');
+  app.innerHTML = `
+    <div class="mp-layout">
+      <div class="mp-main" id="mp-main"></div>
+      <aside class="mp-side" id="mp-side" data-no-game aria-label="Classement et chat">
+        <button class="mp-close" type="button" aria-label="Fermer le panneau">×</button>
+        <section class="mp-rank">
+          <h2>Classement</h2>
+          <p class="mp-sub" id="mp-round"></p>
+          <ol class="mp-list" id="mp-list"></ol>
+          <div id="mp-series"></div>
+        </section>
+        <section class="mp-chat">
+          <h2>Chat</h2>
+          <ol class="mp-msgs" id="mp-msgs" aria-live="polite"></ol>
+          <div class="mp-quick" aria-label="Réponses rapides">${['👏', '🔥', '😅', 'Bien joué !', 'Revanche ?'].map((x) => `<button type="button" class="mp-q">${x}</button>`).join('')}</div>
+          <form class="mp-form" id="mp-form">
+            <input id="mp-input" maxlength="200" autocomplete="off" placeholder="Écris un message…" aria-label="Message">
+            <button class="btn" type="submit">Envoyer</button>
+          </form>
+          <p class="mp-err" aria-live="polite"></p>
+        </section>
+      </aside>
+      <button class="mp-toggle" type="button" id="mp-toggle" data-no-game aria-controls="mp-side" aria-expanded="false">Classement et chat<span class="mp-badge" hidden></span></button>
+    </div>`;
+  const side = document.getElementById('mp-side');
+  const toggle = document.getElementById('mp-toggle');
+  const badge = toggle.querySelector('.mp-badge');
+  const msgs = document.getElementById('mp-msgs');
+  const input = document.getElementById('mp-input');
+  const err = side.querySelector('.mp-err');
+  let unread = 0;
+  let seenChat = room.view.chat?.length ?? 0;
+  const narrow = () => matchMedia('(max-width: 1079px)').matches;
+  const setOpen = (open) => {
+    side.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      unread = 0;
+      badge.hidden = true;
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  };
+  toggle.onclick = () => setOpen(!side.classList.contains('open'));
+  side.querySelector('.mp-close').onclick = () => setOpen(false);
+  const send = async (texte) => {
+    err.textContent = '';
+    try {
+      room.set(await api.sendChat(room.view.code, texte));
+    } catch (e) {
+      err.textContent = e.message || 'Message non envoyé.';
+    }
+  };
+  document.getElementById('mp-form').onsubmit = (e) => {
+    e.preventDefault();
+    const t = input.value.trim();
+    if (!t) return;
+    input.value = '';
+    send(t);
+  };
+  side.querySelectorAll('.mp-q').forEach((b) => (b.onclick = () => send(b.textContent)));
+
+  const render = (v) => {
+    if (!side.isConnected) return off();
+    // classement de la manche en cours
+    const rows = [...v.joueurs].sort((a, b) => b.total - a.total || (a.moi ? -1 : 1));
+    const place = (t) => 1 + rows.filter((r) => r.total > t).length;
+    document.getElementById('mp-round').textContent = v.lancee ? `Manche ${v.manche}, en cours` : v.historique?.length ? `Manche ${v.manche}, en attente` : 'En attente du lancement';
+    document.getElementById('mp-list').innerHTML = rows
+      .map(
+        (p) => `<li class="${p.moi ? 'me' : ''}${p.absent ? ' away' : ''}">
+          <span class="mp-pos">${v.lancee ? place(p.total) : '·'}</span>
+          <span class="pl-dot" style="background:${pColor(p)}"></span>
+          <span class="mp-name">${p.moi ? 'Toi' : esc(p.nom)}<small>${p.absent ? 'parti' : v.lancee ? (p.faits >= 10 ? 'a fini' : `jeu ${p.faits + 1} sur 10`) : p.hote ? 'hôte' : 'prêt'}</small></span>
+          <span class="mp-total">${v.lancee ? p.total : ''}</span>
+        </li>`,
+      )
+      .join('');
+    // toutes les manches : manches gagnées et total cumulé
+    const hist = v.historique || [];
+    const ser = document.getElementById('mp-series');
+    if (!hist.length) ser.innerHTML = '';
+    else {
+      const agg = new Map();
+      for (const h of hist) {
+        const best = Math.max(...Object.values(h.totals));
+        for (const [k, tot] of Object.entries(h.totals)) {
+          const a = agg.get(k) || { k: Number(k), nom: h.noms?.[k] || '?', wins: 0, sum: 0 };
+          a.sum += tot;
+          if (tot === best) a.wins++;
+          agg.set(k, a);
+        }
+      }
+      const list = [...agg.values()].sort((a, b) => b.wins - a.wins || b.sum - a.sum);
+      const meK = v.joueurs.find((p) => p.moi)?.k;
+      ser.innerHTML = `<h3>${hist.length} manche${hist.length > 1 ? 's' : ''} jouée${hist.length > 1 ? 's' : ''}</h3>
+        <ol class="mp-list mp-series">${list
+          .map((a) => {
+            const p = v.joueurs.find((j) => j.k === a.k) || { k: a.k, moi: a.k === meK };
+            return `<li class="${a.k === meK ? 'me' : ''}"><span class="pl-dot" style="background:${pColor(p)}"></span><span class="mp-name">${a.k === meK ? 'Toi' : esc(a.nom)}<small>${a.sum} points au total</small></span><span class="mp-total">${a.wins} <small>manche${a.wins > 1 ? 's' : ''}</small></span></li>`;
+          })
+          .join('')}</ol>`;
+    }
+    // chat
+    const chat = v.chat || [];
+    const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
+    msgs.innerHTML = chat.length
+      ? chat
+          .map((m) => {
+            const p = v.joueurs.find((j) => j.k === m.k) || { k: m.k, moi: false };
+            return `<li class="${p.moi ? 'me' : ''}"><span class="mp-who" style="color:${pColor(p)}">${p.moi ? 'Toi' : esc(m.nom)}</span> ${esc(m.texte)}</li>`;
+          })
+          .join('')
+      : '<li class="mp-empty">Aucun message pour l’instant. Dis bonjour !</li>';
+    if (atBottom || chat.length > seenChat) msgs.scrollTop = msgs.scrollHeight;
+    const fresh = chat.slice(seenChat).filter((m) => m.k !== v.joueurs.find((j) => j.moi)?.k).length;
+    if (fresh && narrow() && !side.classList.contains('open')) {
+      unread += fresh;
+      badge.textContent = String(unread);
+      badge.hidden = false;
+      chime(2);
+    }
+    seenChat = chat.length;
+  };
+  const off = room.on(render);
+  room.shellMain = document.getElementById('mp-main');
+  return room.shellMain;
+}
+
 // Salle d'attente : avant la première manche et entre deux manches.
 function duelLobby(room, signal) {
   const code = room.view.code;
-  app.innerHTML = `
+  ensureShell(room, signal).innerHTML = `
     <section class="page duel-lobby">
       <p class="today-label">Multijoueur, manche ${room.view.manche}</p>
       <h1>Salle d’attente</h1>
@@ -940,7 +1073,7 @@ async function duelPlay(room, signal) {
   store.markMulti(first.jeux);
   const manche = first.manche;
   const n = first.joueurs.length;
-  const stage = buildStage(app, { total: set.length });
+  const stage = buildStage(ensureShell(room, signal), { total: set.length });
   const results = [];
   try {
     for (let i = 0; i < set.length; i++) {
@@ -974,7 +1107,7 @@ async function duelPlay(room, signal) {
 function duelResults(room, set, mine, signal) {
   const manche = room.view.manche;
   window.scrollTo(0, 0);
-  app.innerHTML = `
+  ensureShell(room, signal).innerHTML = `
     <section class="results fresh">
       <div class="results-card" id="duel-card"></div>
       <section class="compare"><h2>Jeu par jeu</h2><ol class="cmp" id="duel-games"></ol></section>

@@ -193,12 +193,12 @@ function makeCtx(stage, rng, level, signal) {
       ctx.on(cv, 'pointercancel', () => (active = false));
     },
     keys(fn) {
-      ctx.on(window, 'keydown', fn);
+      ctx.on(window, 'keydown', (e) => !foreign(e) && fn(e));
     },
     // Frappes : un toucher n'importe où sur la page (hors en-tête) ou la barre d'espace.
     taps(onTap) {
       const fire = (e) => {
-        if (e.type === 'pointerdown' && (e.button > 0 || e.target.closest?.('.top-wrap'))) return;
+        if (foreign(e) || (e.type === 'pointerdown' && e.button > 0)) return;
         e.preventDefault();
         onTap(performance.now());
       };
@@ -213,7 +213,7 @@ function makeCtx(stage, rng, level, signal) {
     hold(onDown, onUp) {
       let down = false;
       const start = (e) => {
-        if (e.type === 'pointerdown' && (e.button > 0 || e.target.closest?.('.top-wrap'))) return;
+        if (foreign(e) || (e.type === 'pointerdown' && e.button > 0)) return;
         e.preventDefault();
         if (down) return;
         down = true;
@@ -322,6 +322,9 @@ function drawBrief(board, brief, glow) {
   text(g, 'Touche l’écran pour commencer', 540, 849, { size: 34, color: C.blanc });
 }
 
+// Événement venu de l'en-tête ou d'un panneau hors jeu (chat du multijoueur…) : le jeu l'ignore.
+const foreign = (e) => Boolean(e.target?.closest?.('.top-wrap, [data-no-game]'));
+
 // Attend un toucher sur le plateau (ou Entrée / Espace), en faisant doucement pulser l'invitation.
 function waitStart(ctx, brief) {
   const still = reducedMotion();
@@ -335,7 +338,7 @@ function waitStart(ctx, brief) {
       new Promise((res) => {
         ctx.on(ctx.stage.canvas, 'click', () => res());
         ctx.on(window, 'keydown', (e) => {
-          if (e.key === 'Enter' || e.code === 'Space') {
+          if (!foreign(e) && (e.key === 'Enter' || e.code === 'Space')) {
             e.preventDefault();
             res();
           }

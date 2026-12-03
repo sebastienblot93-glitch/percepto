@@ -189,9 +189,8 @@ function view(room, pid) {
     reponses[i] = {
       moi: mine[i],
       autres: room.players
-        .map((p, k) => [p, k])
-        .filter(([p]) => p.pid !== pid && room.answers[p.pid]?.[i])
-        .map(([p, k]) => ({ k, ...room.answers[p.pid][i] })),
+        .filter((p) => p.pid !== pid && room.answers[p.pid]?.[i])
+        .map((p) => ({ k: p.k, ...room.answers[p.pid][i] })),
     };
   }
   return {
@@ -202,8 +201,20 @@ function view(room, pid) {
     jeux: room.started ? room.games : [],
     v: room.v,
     max: MAX_PLAYERS,
-    joueurs: room.players.map((p, k) => ({ k, nom: p.nom, faits: done(room, p), absent: away(p, now), moi: p.pid === pid, hote: p === host })),
+    joueurs: room.players.map((p) => ({
+      k: p.k,
+      nom: p.nom,
+      faits: done(room, p),
+      // total de la manche en cours (scores seulement : rien sur les réponses elles-mêmes)
+      total: Object.values(room.answers[p.pid] || {}).reduce((a, x) => a + x.score, 0),
+      absent: away(p, now),
+      moi: p.pid === pid,
+      hote: p === host,
+    })),
     reponses,
+    chat: room.chat.slice(-60),
+    // manches terminées : total de chaque joueur (par numéro de joueur)
+    historique: room.history,
   };
 }
 
@@ -273,12 +284,15 @@ Object.assign(routes, {
       round: 1,
       started: false,
       v: 1,
-      players: [{ pid: b.pid, nom: roomName(b.nom), seen: Date.now() }],
+      players: [{ pid: b.pid, nom: roomName(b.nom), seen: Date.now(), k: 0 }],
+      nextK: 1,
       answers: {},
       waiters: [],
       updated: Date.now(),
       games: [],
       lastPlayed: {},
+      chat: [],
+      history: [],
     };
     mergeRecent(room, b.recent);
     rooms.set(code, room);
@@ -295,7 +309,7 @@ Object.assign(routes, {
     } else {
       if (room.started) throw Object.assign(new Error('La partie a déjà commencé. Attends la prochaine manche.'), { status: 409 });
       if (room.players.length >= MAX_PLAYERS) throw Object.assign(new Error(`Cette salle est complète (${MAX_PLAYERS} joueurs).`), { status: 409 });
-      room.players.push({ pid: b.pid, nom: roomName(b.nom), seen: Date.now() });
+      room.players.push({ pid: b.pid, nom: roomName(b.nom), seen: Date.now(), k: room.nextK++ });
       mergeRecent(room, b.recent);
       touch(room);
     }
@@ -353,12 +367,32 @@ Object.assign(routes, {
     return view(room, b.pid);
   },
 
+  // Chat de la salle (tous les joueurs, à tout moment).
+  'POST /api/salle/chat': async (b) => {
+    const room = getRoom(b.code, b.pid);
+    const me = room.players.find((p) => p.pid === b.pid);
+    const text = String(b.texte || '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text) throw bad('Message vide');
+    const now = Date.now();
+    if (me.lastChat && now - me.lastChat < 700) throw Object.assign(new Error('Doucement : un message à la fois.'), { status: 429 });
+    me.lastChat = now;
+    room.chat.push({ k: me.k, nom: me.nom, texte: text, t: now });
+    if (room.chat.length > 200) room.chat.splice(0, room.chat.length - 200);
+    touch(room);
+    return view(room, b.pid);
+  },
+
   // Nouvelle manche (l'hôte) : retour en salle d'attente, de nouveaux joueurs peuvent entrer.
   'POST /api/salle/revanche': async (b) => {
     const room = getRoom(b.code, b.pid);
     if (hostOf(room).pid !== b.pid) throw Object.assign(new Error('Seul l’hôte peut lancer une nouvelle manche.'), { status: 403 });
     const pending = room.players.filter((p) => !away(p) && done(room, p) < ROUND);
     if (room.started && pending.length) throw bad(`Attends que tout le monde ait fini (${pending.map((p) => p.nom).join(', ')}).`);
+    if (room.started) {
+      const totals = {};
+      for (const p of room.players) totals[p.k] = Object.values(room.answers[p.pid] || {}).reduce((a, x) => a + x.score, 0);
+      room.history.push({ manche: room.round, totals, noms: Object.fromEntries(room.players.map((p) => [p.k, p.nom])) });
+    }
     room.round++;
     room.answers = {};
     room.started = false;

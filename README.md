@@ -79,6 +79,8 @@ Le même fichier règle le mode Survie (nombre de vies, score minimum) et l'adre
   10 jeux en même temps. Après chaque jeu : classement du jeu et réponse de chacun sur le plateau, puis on
   passe au suivant ensemble (un joueur trop lent peut être laissé de côté après 12 secondes d'attente).
   À la fin : classement de la manche ; l'hôte peut relancer une manche (retour en salle d'attente).
+  Un panneau à droite (un tiroir sur téléphone) montre en direct le classement de la manche,
+  le bilan des manches jouées (manches gagnées, total cumulé) et un chat pour tous les joueurs de la salle.
   Les salles vivent en mémoire du serveur (3 heures au plus) : une mise à jour du serveur coupe les parties en cours.
 - **Défi entre amis** : à la fin d'un défi ou d'une série, « Défier un ami » crée un lien qui rejoue
   exactement les mêmes plateaux, puis compare les scores jeu par jeu.
